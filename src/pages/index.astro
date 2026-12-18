@@ -210,7 +210,7 @@ const faqSchema = {
   /* Hero: cured-concrete texture behind the copy */
   .hero {
     padding-block: clamp(2.5rem, 6vw, 5rem);
-    background-color: var(--slab);
+    background-color: var(--bg);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   .hero-grid {
@@ -236,7 +236,7 @@ const faqSchema = {
   .facts li::before {
     content: '';
     width: 0.7rem; height: 0.7rem;
-    background: var(--pine);
+    background: var(--orange);
     flex: none;
   }
   .hero-photo { margin: 0; position: relative; }
@@ -245,13 +245,13 @@ const faqSchema = {
     aspect-ratio: 629 / 548;
     object-fit: cover;
     border-radius: var(--radius);
-    box-shadow: 14px 14px 0 var(--wet);
+    box-shadow: 14px 14px 0 var(--charcoal);
   }
   .hero-photo figcaption { margin-top: 1.4rem; font-size: var(--step--1); color: var(--muted); }
 
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; }
-    .hero-photo :global(img) { box-shadow: 8px 8px 0 var(--wet); }
+    .hero-photo :global(img) { box-shadow: 8px 8px 0 var(--charcoal); }
   }
 
   /* Services: rows divided by control joints */
@@ -280,8 +280,8 @@ const faqSchema = {
   .service h3 { font-size: var(--step-2); margin-bottom: 0.25rem; }
   .service h3 a { color: var(--ink); text-decoration: none; }
   .service h3 a::after { content: ''; position: absolute; inset: 0; }
-  .service:hover h3 a { color: var(--chalk); }
-  .service:focus-within { outline: 3px solid var(--chalk); outline-offset: 4px; }
+  .service:hover h3 a { color: var(--orange-text); }
+  .service:focus-within { outline: 3px solid var(--orange-text); outline-offset: 4px; }
   .service h3 a:focus-visible { outline: none; }
   .service p { margin: 0; color: var(--muted); }
   .service-more { font-weight: 700; white-space: nowrap; }
@@ -293,7 +293,7 @@ const faqSchema = {
   }
 
   /* Finishes: the one loud moment */
-  .finishes { background: var(--slab-light); }
+  .finishes { background: var(--bg-alt); }
   .finish-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -350,7 +350,7 @@ const faqSchema = {
   }
 
   /* Work gallery on wet concrete */
-  .work { background: var(--wet); color: #e6e8e7; }
+  .work { --focus: var(--orange); background: var(--charcoal); color: #e6e8e7; }
   .work h2 { color: #fff; }
   .work .section-head p { color: #c3c8c7; }
   .gallery { columns: 3 18rem; column-gap: 1.1rem; }
@@ -381,14 +381,14 @@ const faqSchema = {
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    background: var(--chalk);
-    color: #fff;
+    background: var(--orange);
+    color: var(--charcoal);
     text-decoration: none;
     font-weight: 800;
     font-variation-settings: 'wdth' 115;
     font-size: var(--step-1);
   }
-  .step-call:hover { background: var(--chalk-dark); color: #fff; }
+  .step-call:hover { background: var(--orange-hover); color: var(--charcoal); }
   .step-call :global(svg) { width: 2.2rem; height: 2.2rem; }
   .step h3 { display: flex; align-items: baseline; gap: 0.6rem; }
   .step-n {
@@ -396,8 +396,8 @@ const faqSchema = {
     place-items: center;
     width: 1.9rem; height: 1.9rem;
     flex: none;
-    background: var(--pine);
-    color: var(--ink);
+    background: var(--orange);
+    color: var(--charcoal);
     font-size: 1rem;
     border-radius: 2px;
   }
@@ -412,22 +412,22 @@ const faqSchema = {
     gap: clamp(2rem, 5vw, 4rem);
     align-items: start;
   }
-  blockquote { margin: 1.5rem 0 0; padding-left: 1.4rem; border-left: 6px solid var(--pine); }
+  blockquote { margin: 1.5rem 0 0; padding-left: 1.4rem; border-left: 6px solid var(--charcoal); }
   blockquote p { font-size: var(--step-2); line-height: 1.3; font-weight: 500; font-variation-settings: 'wdth' 105; }
   blockquote footer { font-weight: 700; color: var(--muted); }
   .area {
-    background: var(--slab-light);
+    background: var(--surface);
     padding: 1.75rem;
     border-radius: var(--radius);
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.1);
   }
   .area h3 { display: flex; align-items: center; gap: 0.5rem; }
-  .area h3 :global(svg) { width: 1.3rem; height: 1.3rem; color: var(--chalk); }
+  .area h3 :global(svg) { width: 1.3rem; height: 1.3rem; color: var(--orange-text); }
   .area p { margin: 0; }
   @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; } }
 
   /* FAQ */
-  .faq { background: var(--slab-light); }
+  .faq { background: var(--bg-alt); }
   .faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
   details {
     background:
@@ -450,7 +450,7 @@ const faqSchema = {
     translate: 0 -50%;
     font-size: 1.6rem;
     font-weight: 400;
-    color: var(--chalk);
+    color: var(--orange-text);
     transition: rotate 0.2s;
   }
   details[open] summary::after { rotate: 45deg; }
@@ -462,10 +462,10 @@ const faqSchema = {
   .quote-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
   .quote-direct { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
   .quote-card {
-    background: var(--slab-light);
+    background: var(--surface);
     padding: clamp(1.25rem, 3vw, 2.25rem);
     border-radius: var(--radius);
-    border-top: 6px solid var(--chalk);
+    border-top: 6px solid var(--orange);
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.1);
   }
   @media (max-width: 860px) { .quote-grid { grid-template-columns: 1fr; } }

@@ -1,15 +1,19 @@
 @import '@fontsource-variable/archivo/wdth.css';
 
 :root {
-  /* Palette pulled from the jobsite */
-  --slab: #dedfdb;        /* cured concrete: page ground */
-  --slab-light: #ecedea;  /* fresh-cut face: raised surfaces */
-  --wet: #3d4447;         /* wet pour: dark sections */
-  --ink: #1a1e21;         /* text */
-  --muted: #545b5f;       /* secondary text */
-  --pine: #c49a55;        /* form boards: small structural accents */
-  --chalk: #1b5cc2;       /* chalk line: the action color */
-  --chalk-dark: #134895;
+  /* Charcoal + safety orange on concrete grays.
+     Roughly 60% neutrals, 30% charcoal, 10% orange. Orange is for actions only. */
+  --charcoal: #1f2328;     /* header, footer, dark sections */
+  --charcoal-2: #2b3036;   /* raised surfaces on charcoal */
+  --orange: #f26a1b;       /* safety orange: buttons, phone, key highlights. Always charcoal text on it. */
+  --orange-hover: #ff8442;
+  --orange-text: #a8430a;  /* orange for text and icons on light grounds (5.5:1 on --bg) */
+  --bg: #f5f4f1;           /* off-white: page ground */
+  --bg-alt: #d9d9d6;       /* light concrete gray: alternate sections */
+  --surface: #ffffff;      /* cards and panels */
+  --ink: #2b3036;          /* dark slate: body text */
+  --muted: #545a61;        /* secondary text (darker than --line so it passes 4.5:1 on --bg-alt) */
+  --line: #6b7178;         /* mid gray: borders */
 
   --font: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
   --step--1: 0.889rem;
@@ -35,7 +39,7 @@ body {
   font-size: var(--step-0);
   line-height: 1.6;
   color: var(--ink);
-  background: var(--slab);
+  background: var(--bg);
   font-variation-settings: 'wdth' 100;
   -webkit-font-smoothing: antialiased;
 }
@@ -56,11 +60,11 @@ h3 { font-size: var(--step-1); line-height: 1.2; letter-spacing: -0.01em; }
 
 p { margin: 0 0 1em; max-width: 62ch; text-wrap: pretty; }
 
-a { color: var(--chalk); text-underline-offset: 0.18em; }
-a:hover { color: var(--chalk-dark); }
+a { color: var(--orange-text); text-underline-offset: 0.18em; }
+a:hover { color: var(--charcoal); }
 
 :focus-visible {
-  outline: 3px solid var(--chalk);
+  outline: 3px solid var(--focus, var(--orange-text));
   outline-offset: 3px;
 }
 
@@ -75,9 +79,9 @@ a:hover { color: var(--chalk-dark); }
   gap: 0.55rem;
   padding: 0.85rem 1.35rem;
   border-radius: var(--radius);
-  border: 2px solid var(--chalk);
-  background: var(--chalk);
-  color: #fff;
+  border: 2px solid var(--orange);
+  background: var(--orange);
+  color: var(--charcoal);
   font: inherit;
   font-weight: 700;
   font-variation-settings: 'wdth' 110;
@@ -85,9 +89,9 @@ a:hover { color: var(--chalk-dark); }
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s;
 }
-.btn:hover { background: var(--chalk-dark); border-color: var(--chalk-dark); color: #fff; }
+.btn:hover { background: var(--orange-hover); border-color: var(--orange-hover); color: var(--charcoal); }
 .btn--ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
-.btn--ghost:hover { background: var(--ink); border-color: var(--ink); color: var(--slab-light); }
+.btn--ghost:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .btn svg { width: 1.1em; height: 1.1em; flex: none; }
 
 /*

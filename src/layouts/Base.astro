@@ -33,7 +33,7 @@ const schema = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#3d4447" />
+    <meta name="theme-color" content="#1f2328" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -110,8 +110,9 @@ const schema = {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: var(--slab-light);
-    box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 2px 0 rgba(255,255,255,.7);
+    --focus: var(--orange);
+    background: var(--charcoal);
+    box-shadow: 0 1px 0 rgba(255,255,255,.08);
   }
   .bar {
     display: flex;
@@ -123,7 +124,7 @@ const schema = {
     display: flex;
     flex-direction: column;
     text-decoration: none;
-    color: var(--ink);
+    color: #fff;
     line-height: 1;
     margin-right: auto;
   }
@@ -136,18 +137,18 @@ const schema = {
   .brand-sub {
     font-size: 0.78rem;
     font-weight: 600;
-    color: var(--muted);
+    color: var(--bg-alt);
     letter-spacing: 0.02em;
     margin-top: 0.15rem;
   }
   nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.6rem; }
   nav a {
-    color: var(--ink);
+    color: var(--bg);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.97rem;
   }
-  nav a:hover { color: var(--chalk); }
+  nav a:hover { color: var(--orange); }
   .has-menu { position: relative; }
   .menu {
     position: absolute;
@@ -159,8 +160,8 @@ const schema = {
     min-width: 14rem;
     padding: 0.5rem 0 !important;
     margin-top: 0.4rem !important;
-    background: var(--slab-light);
-    border: 1px solid rgba(0,0,0,.15);
+    background: var(--charcoal-2);
+    border: 1px solid rgba(255,255,255,.12);
     border-radius: var(--radius);
   }
   .menu::before { content: ''; position: absolute; inset: -0.6rem 0 auto; height: 0.6rem; }
@@ -176,7 +177,7 @@ const schema = {
     .header-call { display: none; }
   }
 
-  .site-footer { background: var(--wet); color: #d6d9d8; padding-block: 3.5rem 6rem; }
+  .site-footer { --focus: var(--orange); background: var(--charcoal); color: var(--bg-alt); padding-block: 3.5rem 6rem; }
   .site-footer a { color: #fff; }
   .foot {
     display: grid;
@@ -191,7 +192,7 @@ const schema = {
     font-variation-settings: 'wdth' 125;
     color: #fff;
   }
-  .foot-h { font-weight: 700; color: var(--pine); }
+  .foot-h { font-weight: 700; color: var(--orange); }
   .fine {
     display: flex;
     justify-content: space-between;
@@ -215,7 +216,8 @@ const schema = {
     z-index: 60;
     display: none;
     grid-template-columns: repeat(3, 1fr);
-    background: var(--ink);
+    --focus: var(--orange);
+    background: var(--charcoal);
     padding-bottom: env(safe-area-inset-bottom);
   }
   .mobile-bar a {
@@ -228,7 +230,7 @@ const schema = {
     font-weight: 700;
     text-decoration: none;
   }
-  .mobile-bar a:first-child { background: var(--chalk); }
+  .mobile-bar a:first-child { background: var(--orange); color: var(--charcoal); }
   .mobile-bar a + a { border-left: 1px solid rgba(255,255,255,.15); }
   .mobile-bar :global(svg) { width: 1.15em; height: 1.15em; }
   @media (max-width: 760px) {
