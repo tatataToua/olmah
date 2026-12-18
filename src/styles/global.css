@@ -110,7 +110,7 @@ a:hover { color: var(--charcoal); }
     linear-gradient(to bottom, rgba(0,0,0,.32) 0 2px, rgba(255,255,255,.75) 2px 4px);
 }
 
-section { padding-block: clamp(4rem, 9vw, 7rem); }
+section { padding-block: clamp(3rem, 9vw, 7rem); }
 
 .section-head { margin-bottom: clamp(2rem, 4vw, 3rem); }
 .section-head p { color: var(--muted); }

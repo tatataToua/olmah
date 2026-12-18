@@ -252,6 +252,11 @@ const faqSchema = {
     .area { order: 3; }
     .hero-visual :global(.hero-img) { box-shadow: 8px 8px 0 var(--charcoal); }
   }
+  /* Phones: stacked buttons share one width so the column reads as a neat block */
+  @media (max-width: 560px) {
+    .hero-cta, .quote-direct { flex-direction: column; }
+    .hero-cta .btn, .quote-direct .btn { justify-content: center; }
+  }
 
   /* Finishes: the one loud moment */
   .finishes { background: var(--bg-alt); }
@@ -422,6 +427,9 @@ const faqSchema = {
   }
   .step-call:hover { background: var(--orange-hover); color: var(--charcoal); }
   .step-call :global(svg) { width: 2.2rem; height: 2.2rem; }
+  /* Keep the phone number on one line and centered at every width */
+  .step-call { padding: 1rem; text-align: center; }
+  .step-call span { white-space: nowrap; font-size: clamp(0.95rem, 0.6rem + 0.9vw, 1.333rem); font-variation-settings: 'wdth' 100; }
   .step h3 { display: flex; align-items: baseline; gap: 0.6rem; }
   .step-n {
     display: inline-grid;
@@ -435,7 +443,23 @@ const faqSchema = {
   }
   .step p { color: var(--muted); font-size: 0.98rem; }
   @media (max-width: 1000px) { .steps { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  /* Phones: each step is a compact row (small square picture, text beside it)
+     instead of four full-width photos, which shortens the scroll a lot. */
+  @media (max-width: 560px) {
+    .steps { grid-template-columns: 1fr; gap: 1.5rem; }
+    .step {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      column-gap: 1rem;
+      align-items: start;
+    }
+    .step-visual { grid-row: span 2; aspect-ratio: 1; margin: 0; }
+    .step h3 { margin-bottom: 0.3rem; font-size: 1.15rem; }
+    .step p { margin: 0; font-size: 0.95rem; }
+    .step-call { gap: 0.3rem; font-size: 0.8rem; text-align: center; padding: 0.4rem; }
+    .step-call :global(svg) { width: 1.8rem; height: 1.8rem; }
+    .step-call span { display: none; }
+  }
 
   /* FAQ */
   .faq { background: var(--bg-alt); }
@@ -468,7 +492,10 @@ const faqSchema = {
   details[open] summary::after { rotate: 45deg; }
   details p { padding-bottom: 1.1rem; margin: 0; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { summary::after { transition: none; } }
-  @media (max-width: 860px) { .faq-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) {
+    .faq-grid { grid-template-columns: 1fr; gap: 0.5rem; }
+    .faq .section-head { margin-bottom: 0; }
+  }
 
   /* Quote */
   .quote-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
