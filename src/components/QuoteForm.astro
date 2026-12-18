@@ -1,11 +1,14 @@
 ---
-import { business, services } from '../data/site';
+import { business, projectOptions } from '../data/site';
 const endpoint = business.formEndpoint;
 const usesSms = !endpoint;
+// In text-message mode the message already comes from the sender's number,
+// so only the name and project are required.
+const needContact = !usesSms;
 ---
 <form
   class="quote-form"
-  method="post"
+  method={endpoint ? 'post' : 'get'}
   action={endpoint || undefined}
   data-endpoint={endpoint}
   data-phone={business.phoneE164}
@@ -13,24 +16,26 @@ const usesSms = !endpoint;
 >
   <div class="field">
     <label for="q-name">Your name</label>
-    <input id="q-name" name="name" type="text" autocomplete="name" required />
+    <input id="q-name" name="name" type="text" autocomplete="name" required aria-describedby="q-name-err" />
+    <p class="field-err" id="q-name-err" hidden>Enter your name.</p>
   </div>
   <div class="field">
-    <label for="q-phone">Phone</label>
-    <input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required />
+    <label for="q-phone">Phone {!needContact && <span class="opt">(optional)</span>}</label>
+    <input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required={needContact} aria-describedby="q-phone-err" />
+    <p class="field-err" id="q-phone-err" hidden>Enter a phone number so we can call you back.</p>
   </div>
   <div class="field">
-    <label for="q-where">Town or zip code</label>
-    <input id="q-where" name="location" type="text" autocomplete="postal-code" required />
+    <label for="q-where">Town or zip code {!needContact && <span class="opt">(optional)</span>}</label>
+    <input id="q-where" name="location" type="text" autocomplete="postal-code" required={needContact} aria-describedby="q-where-err" />
+    <p class="field-err" id="q-where-err" hidden>Enter your town or zip code.</p>
   </div>
   <div class="field">
     <label for="q-type">Project</label>
-    <select id="q-type" name="project" required>
+    <select id="q-type" name="project" required aria-describedby="q-type-err">
       <option value="">Choose one</option>
-      {services.map((s) => <option>{s.name}</option>)}
-      <option>Repair</option>
-      <option>Something else</option>
+      {projectOptions.map((o) => <option>{o}</option>)}
     </select>
+    <p class="field-err" id="q-type-err" hidden>Choose a project.</p>
   </div>
   <div class="field field--wide">
     <label for="q-msg">Tell us about the job <span class="opt">(optional)</span></label>
@@ -45,20 +50,53 @@ const usesSms = !endpoint;
     </p>
   </div>
   <p class="status field--wide" role="status" aria-live="polite"></p>
+  <div class="copy-box field--wide" hidden>
+    <label for="q-copy">Your message</label>
+    <textarea id="q-copy" rows="6" readonly></textarea>
+    <button type="button" class="btn btn--ghost copy-btn">Copy message</button>
+  </div>
 </form>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('.quote-form');
   if (form) {
     const status = form.querySelector<HTMLElement>('.status')!;
+    const copyBox = form.querySelector<HTMLElement>('.copy-box')!;
+    const copyText = form.querySelector<HTMLTextAreaElement>('#q-copy')!;
+    const copyBtn = form.querySelector<HTMLButtonElement>('.copy-btn')!;
+    const phone = form.dataset.phone || '';
+    const phoneDisplay = phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3');
+
+    const setError = (el: HTMLInputElement | HTMLSelectElement, on: boolean) => {
+      const err = document.getElementById(`${el.id}-err`);
+      if (on) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+      if (err) err.hidden = !on;
+    };
+
+    // Clear a field's error as soon as it is filled in.
+    form.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.hasAttribute('aria-invalid') && el.value.trim()) setError(el, false);
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copyText.value);
+        copyBtn.textContent = 'Copied';
+      } catch {
+        copyText.select();
+      }
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const missing = [...form.querySelectorAll<HTMLInputElement>('[required]')].filter((el) => !el.value.trim());
-      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')];
+      const missing = fields.filter((el) => !el.value.trim());
+      fields.forEach((el) => setError(el, missing.includes(el)));
       if (missing.length) {
-        missing.forEach((el) => el.setAttribute('aria-invalid', 'true'));
         missing[0].focus();
-        status.textContent = 'Fill in your name, phone, town, and project so we can reach you.';
+        status.textContent = 'Some details are missing. Check the fields marked above.';
         status.dataset.state = 'error';
         return;
       }
@@ -75,25 +113,34 @@ const usesSms = !endpoint;
           status.textContent = 'Request sent. We’ll call you back soon.';
           status.dataset.state = 'ok';
         } catch {
-          status.textContent = 'Your request didn’t go through. Call or text us instead at the number above.';
+          status.textContent = `Your request didn’t go through. Call or text us instead at ${phoneDisplay}.`;
           status.dataset.state = 'error';
         }
         return;
       }
 
-      const lines = [
-        `Hi Olmah, I'd like a quote.`,
-        `Name: ${data.get('name')}`,
-        `Phone: ${data.get('phone')}`,
-        `Location: ${data.get('location')}`,
-        `Project: ${data.get('project')}`,
-      ];
+      const lines = [`Hi Olmah, I'd like a quote.`, `Name: ${data.get('name')}`];
+      for (const [key, label] of [['phone', 'Phone'], ['location', 'Location'], ['project', 'Project']]) {
+        const v = String(data.get(key) || '').trim();
+        if (v) lines.push(`${label}: ${v}`);
+      }
       const msg = String(data.get('message') || '').trim();
       if (msg) lines.push(`Details: ${msg}`);
-      const body = encodeURIComponent(lines.join('\n'));
+      const text = lines.join('\n');
+
+      // Desktops (mouse/trackpad) usually can't open sms: links, so show the message to copy instead.
+      if (window.matchMedia('(pointer: fine)').matches) {
+        copyText.value = text;
+        copyBox.hidden = false;
+        copyBtn.textContent = 'Copy message';
+        status.textContent = `Copy this and text it to ${phoneDisplay}, or call us.`;
+        status.dataset.state = 'ok';
+        return;
+      }
+
       const sep = /iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?';
-      window.location.href = `sms:${form.dataset.phone}${sep}body=${body}`;
-      status.textContent = 'Your messages app should open now. If it doesn’t, text or call the number above.';
+      window.location.href = `sms:${phone}${sep}body=${encodeURIComponent(text)}`;
+      status.textContent = `Your messages app should open now. If it doesn’t, text or call ${phoneDisplay}.`;
       status.dataset.state = 'ok';
     });
   }
@@ -118,14 +165,23 @@ const usesSms = !endpoint;
     padding: 0.7rem 0.8rem;
     min-height: 3rem;
   }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orange-text); box-shadow: 0 0 0 3px rgba(242,106,27,.3); }
-  [aria-invalid='true'] { border-color: #b3261e; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--orange-text);
+    outline-offset: 2px;
+    border-color: var(--orange-text);
+  }
+  [aria-invalid='true'] { border-color: #b3261e; border-width: 3px; }
+  .field-err { margin: 0; color: #b3261e; font-size: var(--step--1); font-weight: 600; }
+  .field-err::before { content: '! '; font-weight: 800; }
   textarea { resize: vertical; }
   .actions { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.4rem; }
   .hint { margin: 0; font-size: var(--step--1); color: var(--muted); max-width: 40ch; }
   .status { margin: 0; font-weight: 600; min-height: 1.5em; }
   .status[data-state='error'] { color: #b3261e; }
   .status[data-state='ok'] { color: #1d6b39; }
+  .copy-box { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+  .copy-box[hidden] { display: none; }
+  .copy-box textarea { width: 100%; background: var(--bg); }
   @media (max-width: 560px) {
     .quote-form { grid-template-columns: 1fr; }
   }

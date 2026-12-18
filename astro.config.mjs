@@ -1,7 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Set `site` to the real domain once it is chosen (used for canonical URLs and schema).
+// `site` comes from the SITE_URL environment variable at build time, e.g.
+//   SITE_URL=https://www.example.com npm run build
+// It turns on canonical/og:url/og:image tags and the schema url. Leave unset until the domain is chosen.
 export default defineConfig({
-  // site: 'https://your-domain.com',
+  site: process.env.SITE_URL || undefined,
+  vite: {
+    // The project lives in OneDrive, where native file events are unreliable;
+    // polling keeps the dev server in sync with edits.
+    server: { watch: { usePolling: true, interval: 300 } },
+  },
 });

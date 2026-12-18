@@ -36,14 +36,21 @@ To receive requests by email instead, create a free form endpoint (for example F
 
 ## Before launch: confirm with the owner
 
-- [ ] **Domain.** Set `site` in `astro.config.mjs` once a domain is chosen (used for canonical URLs and schema).
+- [ ] **Domain.** Build with `SITE_URL=https://the-domain.com npm run build` (or set `SITE_URL` in the host's build settings). This turns on canonical, og:image and the schema URL.
 - [ ] **Email address** for quote requests (enables the email form, above).
 - [ ] **Years of experience.** Yelp says both "more than 20" and "almost 30". The site uses 20+.
 - [ ] **Licensed / insured?** If yes, add it to the hero facts list. It's a strong trust signal.
-- [ ] **Google Business Profile.** Create or claim it, then link it in the footer next to Yelp.
-- [ ] **Reviews.** Once there are real reviews (Google or Yelp), add a reviews section. Never invent them.
+- [ ] **Google Business Profile.** Create or claim it under exactly "Olmah Concrete Services", then add its URL to `sameAs` in `src/layouts/Base.astro`.
+- [ ] **Reviews.** Once there are real reviews (Google or Yelp), add a reviews section and bring back the Yelp link in the footer (removed for now: 0 reviews and "Established 2022" undercut "20+ years"). Never invent reviews.
 - [ ] **More photos.** The Yelp photos are small (600–1000px). Higher-resolution originals from the owner's phone will look much sharper, especially the hero. Drop them into `src/assets/work/` under the same file names.
-- [ ] **Service area towns** (Matthews, Huntersville, Concord, etc.) the owner actually covers, to add to the "Where we work" box.
+- [ ] **Service area towns** (Matthews, Huntersville, Concord, etc.) the owner actually covers, to add to the hero experience box.
+- [ ] **Are all 9 photos Olmah's own jobs?** The SouthPark sidewalk and curved walkway photos look like older web images. Remove any that aren't theirs; ask for full-size originals of the rest.
+- [ ] **Owner's first name** and a crew or truck photo (builds trust for a family business).
+- [ ] **Free estimates / site visits?** Only claim it if confirmed.
+- [ ] **Phone really answered 24 hours?** The site says "any time" because Yelp lists open 24 hours.
+- [ ] **FAQ cure times** (foot traffic in 1–2 days, cars in about a week) are general guidance, not from Yelp. Owner should approve or adjust.
+- [ ] **Services beyond Yelp.** Photos show sidewalks and commercial work; the quote form lists only the Yelp specialties. Add others if the owner wants them.
+- [ ] **H1 wording.** Reviewers suggested "driveway repairs" (the owner's own Yelp specialty) instead of "driveways". Left as is.
 
 ## Deploying (Netlify or Cloudflare Pages)
 

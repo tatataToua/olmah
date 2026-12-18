@@ -15,18 +15,14 @@ import walkwayProgress from '../assets/work/walkway-progress.jpg';
 
 export const business = {
   name: 'Olmah Concrete Services',
-  shortName: 'Olmah',
   phoneDisplay: '(704) 858-5797',
   phoneE164: '+17048585797',
   area: 'Charlotte area',
   city: 'Charlotte',
   region: 'NC',
-  experience: '20+ years',
   // Owner's own words from Yelp "Specialties" (lightly punctuated).
   ownerIntro:
     'We have more than 20 years of experience in the industry. Whether it’s patios, slabs, or driveway repairs, we offer a variety of concrete finishes: brushed, stamped, and trowel.',
-  familyOwned: true,
-  acceptsCards: true,
   yelpUrl: 'https://www.yelp.com/biz/olmah-concrete-services-charlotte-2',
   // Optional: paste a form endpoint (Formspree, Basin, Netlify, your own API) to
   // receive quote requests by email. Left empty, the form opens a pre-filled text
@@ -48,66 +44,8 @@ export const photos = {
 
 export type PhotoKey = keyof typeof photos;
 
-export const services = [
-  {
-    slug: 'driveways',
-    name: 'Driveways',
-    title: 'Concrete driveways and driveway repair',
-    short: 'New driveways poured from the ground up, plus repairs to the one you have.',
-    photo: 'gastoniaDriveway' as PhotoKey,
-    gallery: ['gastoniaDriveway', 'carportSlab', 'stampedPatio'] as PhotoKey[],
-    body: [
-      'A driveway takes the most abuse of any concrete around your home. We pour new driveways and repair existing ones across the Charlotte area, including the Gastonia driveway shown here.',
-      'Pick the finish that fits the house: a brushed surface for grip, a stamped pattern for curb appeal, or a smooth trowel finish.',
-    ],
-  },
-  {
-    slug: 'patios',
-    name: 'Patios',
-    title: 'Concrete and stamped patios',
-    short: 'Back-yard and side-yard patios in brushed, stamped, or smooth trowel finishes.',
-    photo: 'stampedPatio' as PhotoKey,
-    gallery: ['stampedPatio', 'formedSlab', 'carportSlab'] as PhotoKey[],
-    body: [
-      'A patio is where finish matters most. Stamped concrete gives you the look of stone or flagstone in one continuous pour, like the flagstone-stamped driveway pictured here. Brushed and trowel finishes keep it simple and easy to clean.',
-      'Tell us the size and how you plan to use the space, and we’ll walk you through the options.',
-    ],
-  },
-  {
-    slug: 'slabs',
-    name: 'Slabs',
-    title: 'Concrete slabs for homes, carports, and buildings',
-    short: 'Slabs for additions, carports, sheds, and pads, formed and finished on site.',
-    photo: 'formedSlab' as PhotoKey,
-    gallery: ['formedSlab', 'carportSlab', 'broomSlab'] as PhotoKey[],
-    body: [
-      'A good slab starts below the surface: a level base, solid forms, and reinforcement where the job calls for it. We form, pour, and finish slabs for additions, carports, sheds, and equipment pads.',
-    ],
-  },
-  {
-    slug: 'sidewalks',
-    name: 'Sidewalks & walkways',
-    title: 'Concrete sidewalks and walkways',
-    short: 'Straight runs and curved paths, with control joints cut where they belong.',
-    photo: 'southparkSidewalk' as PhotoKey,
-    gallery: ['southparkSidewalk', 'walkway', 'commercialPour'] as PhotoKey[],
-    body: [
-      'From a short path to the front door to a long run beside a parking lot, like the one we finished near SouthPark. Clean edges and evenly spaced control joints keep a walkway looking right for years.',
-    ],
-  },
-  {
-    slug: 'commercial',
-    name: 'Commercial concrete',
-    title: 'Commercial concrete and site work',
-    short: 'Larger pours and prep work, including rebar setup for a parking deck.',
-    photo: 'rebar' as PhotoKey,
-    gallery: ['rebar', 'commercialPour', 'broomSlab'] as PhotoKey[],
-    body: [
-      'Beyond homes, our crew handles commercial flatwork and the prep that comes before it, such as the rebar work for the parking deck shown here.',
-      'Send us the plans or a description of the job and we’ll talk through scope and timing.',
-    ],
-  },
-];
+// Quote form project options: the owner's Yelp specialties.
+export const projectOptions = ['Driveway', 'Driveway repair', 'Patio', 'Slab', 'Something else'];
 
 export const finishes = [
   {
@@ -136,7 +74,7 @@ export const process = [
   {
     name: 'Forms and reinforcement',
     text: 'We prepare the base, set the forms, and place rebar or mesh where the job calls for it.',
-    photo: 'rebar' as PhotoKey,
+    photo: 'formedSlab' as PhotoKey,
   },
   {
     name: 'Pour',
@@ -150,7 +88,7 @@ export const process = [
   },
 ];
 
-export const faqs = [
+export const faqs: { q: string; a: string; schema?: boolean }[] = [
   {
     q: 'What areas do you serve?',
     a: 'The Charlotte area. Recent jobs include a driveway in Gastonia and a sidewalk near SouthPark. If you’re nearby, call or text and ask.',
@@ -164,6 +102,8 @@ export const faqs = [
     a: 'Brushed is best where you need grip, like driveways and walkways. Stamped is for when looks matter most, like a patio. Trowel gives a smooth, clean surface for covered spaces.',
   },
   {
+    // General guidance, not a Yelp fact: shown on the page, left out of FAQ schema.
+    schema: false,
     q: 'How soon can I use new concrete?',
     a: 'As a general rule, light foot traffic after a day or two and cars after about a week. Concrete keeps gaining strength for roughly a month. We’ll give you exact timing for your job and the weather.',
   },
@@ -173,6 +113,6 @@ export const faqs = [
   },
   {
     q: 'When can I reach you?',
-    a: 'Call or text any day of the week at (704) 858-5797.',
+    a: 'Call or text any time, day or night, at (704) 858-5797.',
   },
 ];

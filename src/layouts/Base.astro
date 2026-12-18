@@ -1,13 +1,20 @@
 ---
 import '../styles/global.css';
-import { business, services } from '../data/site';
+import { getImage } from 'astro:assets';
+import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import { business, photos } from '../data/site';
 import Icon from '../components/Icon.astro';
 
 interface Props {
   title: string;
   description: string;
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
+
+// Absolute URLs need `site`, which is set from SITE_URL at build time (see astro.config.mjs).
+const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : null);
+const ogImage = await getImage({ src: photos.stampedPatio.src, format: 'jpg' });
 const base = '/';
 const smsHref = `sms:${business.phoneE164}`;
 const telHref = `tel:${business.phoneE164}`;
@@ -17,13 +24,21 @@ const schema = {
   '@type': 'GeneralContractor',
   name: business.name,
   telephone: business.phoneE164,
-  areaServed: { '@type': 'City', name: 'Charlotte, NC' },
+  areaServed: [
+    { '@type': 'City', name: 'Charlotte', containedInPlace: { '@type': 'State', name: 'North Carolina' } },
+    { '@type': 'City', name: 'Gastonia', containedInPlace: { '@type': 'State', name: 'North Carolina' } },
+  ],
   address: { '@type': 'PostalAddress', addressLocality: business.city, addressRegion: business.region, addressCountry: 'US' },
-  openingHours: 'Mo-Su 00:00-23:59',
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '00:00',
+    closes: '23:59',
+  }],
   paymentAccepted: 'Credit Card',
   description: business.ownerIntro,
   sameAs: [business.yelpUrl],
-  ...(Astro.site ? { url: Astro.site.href } : {}),
+  ...(Astro.site ? { '@id': `${Astro.site.href}#business`, url: Astro.site.href, image: abs(ogImage.src) } : {}),
 };
 ---
 <!doctype html>
@@ -34,11 +49,20 @@ const schema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#1f2328" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}favicon-32.png`} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    {Astro.site && !noindex && <link rel="canonical" href={abs(Astro.url.pathname)} />}
+    <meta property="og:site_name" content={business.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    {Astro.site && <meta property="og:url" content={abs(Astro.url.pathname)} />}
+    {Astro.site && <meta property="og:image" content={abs(ogImage.src)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <slot name="head" />
   </head>
   <body>
@@ -74,35 +98,27 @@ const schema = {
           <p>Family owned. Concrete patios, slabs, driveways, and repairs in the {business.area}.</p>
         </div>
         <div>
-          <p class="foot-h">Call or text, any day</p>
+          <p class="foot-h">Call or text, any time</p>
           <p><a href={telHref}>{business.phoneDisplay}</a></p>
           <p>We accept credit cards.</p>
-        </div>
-        <div>
-          <p class="foot-h">Services</p>
-          <ul>
-            {services.map((s) => <li>{s.name}</li>)}
-          </ul>
         </div>
       </div>
       <div class="wrap fine">
         <p>&copy; {new Date().getFullYear()} {business.name}. Serving the {business.area}, North Carolina.</p>
-        <p><a href={business.yelpUrl} rel="noopener">Find us on Yelp</a></p>
       </div>
     </footer>
 
-    <div class="mobile-bar" role="group" aria-label="Contact Olmah">
+    <nav class="mobile-bar" aria-label="Contact">
       <a href={telHref}><Icon name="phone" /> Call</a>
       <a href={smsHref}><Icon name="text" /> Text</a>
       <a href={`${base}#quote`}><Icon name="list" /> Quote</a>
-    </div>
+    </nav>
   </body>
 </html>
 
 <style>
   .site-header {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 50;
     --focus: var(--orange);
     background: var(--charcoal);
@@ -135,18 +151,18 @@ const schema = {
     letter-spacing: 0.02em;
     margin-top: 0.15rem;
   }
-  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.6rem; }
-  nav a {
+  .site-header nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.6rem; }
+  .site-header nav a {
     color: var(--bg);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.97rem;
   }
-  nav a:hover { color: var(--orange); }
+  .site-header nav a:hover { color: var(--orange); }
   .header-call { padding: 0.6rem 1rem; }
 
   @media (max-width: 860px) {
-    nav { display: none; }
+    .site-header nav { display: none; }
     .header-call { font-size: 0.92rem; padding: 0.55rem 0.8rem; }
   }
   @media (max-width: 420px) {
@@ -157,10 +173,9 @@ const schema = {
   .site-footer a { color: #fff; }
   .foot {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr;
     gap: 2.5rem;
   }
-  .foot ul { list-style: none; margin: 0; padding: 0; line-height: 2; }
   .foot p { margin-bottom: 0.4rem; }
   .foot-brand {
     font-size: var(--step-1);

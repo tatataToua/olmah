@@ -30,8 +30,12 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Keep focused fields clear of the fixed mobile contact bar */
+@media (max-width: 760px) { html { scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } }
+/* Lock page scroll while the photo viewer is open */
+html:has(dialog[open]) { overflow: hidden; }
 
 body {
   margin: 0;
@@ -123,3 +127,4 @@ section { padding-block: clamp(4rem, 9vw, 7rem); }
   background: var(--ink); color: #fff; padding: .6rem 1rem; z-index: 100;
 }
 .skip:focus { top: 1rem; }
+.skip:hover, .skip:focus { color: #fff; }

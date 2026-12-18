@@ -3,40 +3,42 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import QuoteForm from '../components/QuoteForm.astro';
 import Icon from '../components/Icon.astro';
-import { business, photos, services, finishes, process, faqs } from '../data/site';
+import { business, photos, finishes, process, faqs } from '../data/site';
 
-const base = '/';
 const tel = `tel:${business.phoneE164}`;
 const sms = `sms:${business.phoneE164}`;
 
+// Home jobs first, commercial work last.
 const gallery = [
   photos.gastoniaDriveway,
-  photos.rebar,
-  photos.southparkSidewalk,
-  photos.formedSlab,
   photos.carportSlab,
+  photos.formedSlab,
   photos.walkway,
-  photos.commercialPour,
+  photos.southparkSidewalk,
   photos.broomSlab,
+  photos.commercialPour,
+  photos.rebar,
 ];
 
 // Large versions for the pop-out viewer, at each photo's full native width.
 const galleryFull = await Promise.all(
+  // Pick fields explicitly: spreading the image object makes Astro ship every original file.
   gallery.map(async (g) => ({
-    ...g,
-    full: (await getImage({ src: g.src, width: g.src.width, format: 'webp' })).src,
+    src: g.src,
+    alt: g.alt,
+    full: (await getImage({ src: g.src, format: 'webp' })).src,
   })),
 );
 
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  mainEntity: faqs.filter((f) => f.schema !== false).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 ---
 <Base
-  title="Olmah Concrete Services | Concrete Driveways, Patios & Slabs in Charlotte, NC"
-  description="Family-owned concrete contractor serving the Charlotte area with 20+ years of experience. Driveways, patios, slabs, sidewalks, and repairs in brushed, stamped, or trowel finishes. Call or text (704) 858-5797."
+  title="Concrete Driveways, Patios & Slabs in Charlotte, NC | Olmah"
+  description="Family-owned Charlotte concrete contractor, 20+ years. Patios, slabs, driveway repairs. Brushed, stamped, trowel finishes. Call (704) 858-5797."
 >
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} slot="head" />
 
@@ -46,25 +48,23 @@ const faqSchema = {
       <div class="hero-copy">
         <p class="eyebrow">Family owned, Charlotte based</p>
         <h1>Concrete patios, slabs, and driveways</h1>
-        <aside class="area">
+        <div class="area">
           <h2>We have more than 20 years of experience in the industry.</h2>
           <p>
-            We serve the {business.area}. Recent jobs have taken us from Gastonia to SouthPark.
-            If you’re not sure we cover your town, call or text and ask.
+            We serve the {business.area}. Recent jobs in Gastonia and SouthPark.
+            Not sure we cover your town? Call or text.
           </p>
-        </aside>
+        </div>
         <div class="hero-cta">
           <a class="btn" href={tel}><Icon name="phone" /> Call {business.phoneDisplay}</a>
           <a class="btn btn--ghost" href="#quote">Request a quote</a>
         </div>
       </div>
       <div class="hero-visual">
-        <Image class="hero-img" src={photos.stampedPatio.src} alt={photos.stampedPatio.alt} widths={[480, 629]} sizes="(max-width: 860px) 100vw, 45vw" loading="eager" fetchpriority="high" />
+        <Image class="hero-img" src={photos.stampedPatio.src} alt={photos.stampedPatio.alt} widths={[480, 613]} sizes="(max-width: 860px) 100vw, 45vw" loading="eager" fetchpriority="high" />
       </div>
     </div>
   </section>
-
-  <hr class="joint" />
 
   <!-- Work -->
   <section id="work" class="work">
@@ -73,17 +73,17 @@ const faqSchema = {
         <h2>Recent work</h2>
       </div>
       <ul class="gallery">
-        {galleryFull.map((g, i) => (
+        {galleryFull.map((g) => (
           <li>
             <button type="button" class="gallery-open" data-full={g.full} data-alt={g.alt} aria-label={`View larger: ${g.alt}`}>
-              <Image src={g.src} alt={g.alt} widths={[400, 600, 800]} sizes="(max-width: 900px) 50vw, (max-width: 1260px) 25vw, 300px" loading={i < 4 ? 'eager' : 'lazy'} />
+              <Image src={g.src} alt={g.alt} widths={[400, 600, 800]} sizes="(max-width: 900px) 50vw, (max-width: 1260px) 25vw, 300px" loading="lazy" />
             </button>
           </li>
         ))}
       </ul>
       <dialog class="lightbox" aria-label="Photo viewer">
         <button type="button" class="lightbox-close" aria-label="Close photo">&times;</button>
-        <img class="lightbox-img" src="" alt="" />
+        <img class="lightbox-img" alt="" />
       </dialog>
     </div>
   </section>
@@ -97,8 +97,8 @@ const faqSchema = {
       <div class="finish-grid">
         {finishes.map((f) => (
           <article class="finish">
-            <div class={`swatch swatch--${f.texture}`} aria-hidden="true">
-              <span>{f.name}</span>
+            <div class={`swatch swatch--${f.texture}`}>
+              <h3 class="swatch-name">{f.name}</h3>
             </div>
             <p>{f.text}</p>
           </article>
@@ -118,8 +118,8 @@ const faqSchema = {
           <li class="step">
             <div class="step-visual">
               {step.photo
-                ? <Image src={photos[step.photo].src} alt={photos[step.photo].alt} widths={[400]} sizes="(max-width: 760px) 100vw, 25vw" />
-                : <a class="step-call" href={sms}><Icon name="text" /><span>{business.phoneDisplay}</span></a>}
+                ? <Image src={photos[step.photo].src} alt={photos[step.photo].alt} widths={[400, 600]} sizes="(max-width: 760px) 100vw, 25vw" />
+                : <a class="step-call" href={sms} aria-label={`Text us at ${business.phoneDisplay}`}><Icon name="text" /><span>Text {business.phoneDisplay}</span></a>}
             </div>
             <h3><span class="step-n">{i + 1}</span>{step.name}</h3>
             <p>{step.text}</p>
@@ -154,7 +154,7 @@ const faqSchema = {
     <div class="wrap quote-grid">
       <div class="quote-intro">
         <h2>Get a quote</h2>
-        <p>Tell us a little about the job and we’ll get back to you. Or skip the form:</p>
+        <p>Fastest is a call or text. Prefer to type it out? Use the form.</p>
         <p class="quote-direct">
           <a class="btn" href={tel}><Icon name="phone" /> Call {business.phoneDisplay}</a>
           <a class="btn btn--ghost" href={sms}><Icon name="text" /> Send a text</a>
@@ -180,11 +180,13 @@ const faqSchema = {
         const thumb = btn.querySelector('img');
         big.src = thumb?.currentSrc || '';
         big.alt = btn.dataset.alt || '';
+        // Remember which photo is wanted so a late load from a previous photo can't replace it.
+        const want = btn.dataset.full || '';
+        big.dataset.want = want;
         const full = new Image();
-        full.onload = () => { if (box.open) big.src = full.src; };
-        full.src = btn.dataset.full || '';
+        full.onload = () => { if (box.open && big.dataset.want === want) big.src = want; };
+        full.src = want;
         box.showModal();
-        document.documentElement.style.overflow = 'hidden';
       });
     });
 
@@ -194,7 +196,6 @@ const faqSchema = {
     });
 
     box.addEventListener('close', () => {
-      document.documentElement.style.overflow = '';
       opener?.focus();
     });
   }
@@ -226,7 +227,7 @@ const faqSchema = {
   .hero-visual { position: relative; }
   .hero-visual :global(.hero-img) {
     width: 100%;
-    aspect-ratio: 629 / 548;
+    aspect-ratio: 613 / 548;
     object-fit: cover;
     border-radius: var(--radius);
     box-shadow: 14px 14px 0 var(--charcoal);
@@ -237,13 +238,18 @@ const faqSchema = {
     background: var(--surface);
     padding: clamp(1.25rem, 2.5vw, 1.75rem);
     border-radius: var(--radius);
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,.1), 0 12px 30px rgba(31,35,40,.18);
+    border-left: 6px solid var(--charcoal);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.1);
   }
   .area h2 { font-size: var(--step-1); line-height: 1.25; margin-bottom: 0.5rem; }
   .area p { margin: 0; color: var(--ink); font-size: 0.97rem; }
 
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; }
+    /* Phones: buttons first, then the experience box */
+    .hero-copy { display: flex; flex-direction: column; }
+    .hero-cta { order: 2; margin-top: 1.4rem; }
+    .area { order: 3; }
     .hero-visual :global(.hero-img) { box-shadow: 8px 8px 0 var(--charcoal); }
   }
 
@@ -265,13 +271,14 @@ const faqSchema = {
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
     overflow: hidden;
   }
-  .swatch span {
+  .swatch-name {
+    margin: 0;
     font-size: clamp(2rem, 1rem + 3vw, 3.4rem);
     font-weight: 900;
     font-variation-settings: 'wdth' 125;
     letter-spacing: -0.03em;
-    color: #fff;
-    text-shadow: 0 1px 0 rgba(0,0,0,.35), 0 -1px 0 rgba(255,255,255,.2);
+    color: var(--charcoal);
+    text-shadow: 0 1px 0 rgba(255,255,255,.4);
     line-height: 1;
   }
   /* Broom ridges */
@@ -432,6 +439,7 @@ const faqSchema = {
 
   /* FAQ */
   .faq { background: var(--bg-alt); }
+  .faq a { color: #8f3808; }
   .faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
   details {
     background:
