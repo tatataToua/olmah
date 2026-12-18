@@ -1,4 +1,4 @@
-# Olmah Concrete Services website
+# Olmah Concrete Company website
 
 Static site built with [Astro](https://astro.build). Builds to plain HTML/CSS in `dist/`, so it can be hosted for free on Netlify, Cloudflare Pages, GitHub Pages, or Vercel.
 
@@ -40,8 +40,8 @@ To receive requests by email instead, create a free form endpoint (for example F
 - [ ] **Email address** for quote requests (enables the email form, above).
 - [ ] **Years of experience.** Yelp says both "more than 20" and "almost 30". The site uses 20+.
 - [ ] **Licensed / insured?** If yes, add it to the hero facts list. It's a strong trust signal.
-- [ ] **Google Business Profile.** Create or claim it under exactly "Olmah Concrete Services", then add its URL to `sameAs` in `src/layouts/Base.astro`.
-- [ ] **Reviews.** Once there are real reviews (Google or Yelp), add a reviews section and bring back the Yelp link in the footer (removed for now: 0 reviews and "Established 2022" undercut "20+ years"). Never invent reviews.
+- [x] **Google Business Profile.** Exists as "Olmah Concrete Company" (5.0, 10 reviews); linked in `sameAs` and the Reviews section. The site now uses that name. Yelp still says "Olmah Concrete Services": ask the owner to update it so the names match.
+- [x] **Reviews.** The Reviews section shows 6 of the 10 Google reviews (excerpted, '…' marks cuts; text in `src/data/site.ts`). Get the owner's OK to quote them. Update the count when new reviews come in. Never invent reviews.
 - [ ] **More photos.** The Yelp photos are small (600–1000px). Higher-resolution originals from the owner's phone will look much sharper, especially the hero. Drop them into `src/assets/work/` under the same file names.
 - [ ] **Service area towns** (Matthews, Huntersville, Concord, etc.) the owner actually covers, to add to the hero experience box.
 - [ ] **Are all 9 photos Olmah's own jobs?** The SouthPark sidewalk and curved walkway photos look like older web images. Remove any that aren't theirs; ask for full-size originals of the rest.

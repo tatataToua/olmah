@@ -1,4 +1,4 @@
-// Single source of truth for Olmah Concrete Services.
+// Single source of truth for Olmah Concrete Company.
 // Every fact here comes from the business's own Yelp profile
 // (yelp.com/biz/olmah-concrete-services-charlotte-2, read 2026-12-17).
 // Do not add claims (licenses, warranties, prices, reviews) until the owner confirms them.
@@ -14,7 +14,8 @@ import southparkSidewalk from '../assets/work/southpark-sidewalk.png';
 import walkwayProgress from '../assets/work/walkway-progress.jpg';
 
 export const business = {
-  name: 'Olmah Concrete Services',
+  // Matches the Google Business Profile name. (Yelp still lists 'Olmah Concrete Services'.)
+  name: 'Olmah Concrete Company',
   phoneDisplay: '(704) 858-5797',
   phoneE164: '+17048585797',
   area: 'Charlotte area',
@@ -47,21 +48,41 @@ export type PhotoKey = keyof typeof photos;
 // Quote form project options: the owner's Yelp specialties.
 export const projectOptions = ['Driveway', 'Driveway repair', 'Patio', 'Slab', 'Something else'];
 
-export const finishes = [
+// Google Business Profile ("Olmah Concrete Company", same phone number), read 2026-12-17.
+// All 10 reviews are 5 stars. Topics are the ones Google lists for the profile.
+export const googleReviews = {
+  rating: '5.0',
+  count: 10,
+  url: 'https://maps.google.com/?cid=5733481900634648814',
+  topics: ['Attentive team', 'On-time arrival', 'Driveway repair', 'Patio construction'],
+};
+
+// Reviewers' own words. Long reviews are excerpted; '…' marks every cut.
+// Names are shortened to first name + last initial.
+export const reviews = [
   {
-    name: 'Brushed',
-    texture: 'brushed',
-    text: 'A broom is dragged across the wet surface, leaving fine ridges that give traction. The usual choice for driveways, sidewalks, and anything that gets wet.',
+    name: 'Diana R.',
+    text: 'Olmah concrete did an amazing job with fixing up my driveway and doing my patio with stamped concrete!! Definitely recommend',
   },
   {
-    name: 'Stamped',
-    texture: 'stamped',
-    text: 'Patterned mats are pressed into the concrete while it sets, giving the look of stone, slate, or brick in one piece. Popular for patios and showpiece driveways.',
+    name: 'Carmen B.',
+    text: 'They were professional, showed up on time, and communicated clearly throughout the entire process. The crew took the time to properly prepare the area before pouring, and the final result turned out smooth, level, and high quality. … they cleaned up the site when the job was done, which I really appreciated.',
   },
   {
-    name: 'Trowel',
-    texture: 'trowel',
-    text: 'The surface is worked flat and smooth with a steel trowel. A clean look suited to covered areas, garages, and interior slabs.',
+    name: 'Yarel',
+    text: 'They showed up on time, communicated clearly, and made sure everything was done right. The concrete turned out smooth, strong, and looks amazing. You can tell they take pride in their work and pay attention to the small details.',
+  },
+  {
+    name: 'Google reviewer',
+    text: 'Really impressed with the quality of work they did. The crew was professional, respectful, and worked hard to get everything done on time. … They kept me updated throughout the job and answered all my questions.',
+  },
+  {
+    name: 'Roldan H.',
+    text: 'Got a patio installed in my back yard. And it turned out great!',
+  },
+  {
+    name: 'Wendy P.',
+    text: 'Excellent work on a driveway repair they did for me.',
   },
 ];
 

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
-import { business, photos } from '../data/site';
+import { business, photos, googleReviews } from '../data/site';
 import Icon from '../components/Icon.astro';
 
 interface Props {
@@ -37,7 +37,7 @@ const schema = {
   }],
   paymentAccepted: 'Credit Card',
   description: business.ownerIntro,
-  sameAs: [business.yelpUrl],
+  sameAs: [business.yelpUrl, googleReviews.url],
   ...(Astro.site ? { '@id': `${Astro.site.href}#business`, url: Astro.site.href, image: abs(ogImage.src) } : {}),
 };
 ---
@@ -69,14 +69,11 @@ const schema = {
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap bar">
-        <a class="brand" href={base} aria-label={`${business.name}, home`}>
-          <span class="brand-mark">Olmah</span>
-          <span class="brand-sub">Concrete Services</span>
-        </a>
+        <a class="brand" href={base}>{business.name}</a>
         <nav aria-label="Main">
           <ul>
             <li><a href={`${base}#work`}>Our work</a></li>
-            <li><a href={`${base}#finishes`}>Finishes</a></li>
+            <li><a href={`${base}#reviews`}>Reviews</a></li>
             <li><a href={`${base}#faq`}>FAQ</a></li>
           </ul>
         </nav>
@@ -131,25 +128,16 @@ const schema = {
     min-height: 4.25rem;
   }
   .brand {
-    display: flex;
-    flex-direction: column;
     text-decoration: none;
     color: #fff;
-    line-height: 1;
+    line-height: 1.05;
     margin-right: auto;
-  }
-  .brand-mark {
-    font-size: 1.6rem;
+    /* One full-size name; scales down so it fits beside the call button on small screens */
+    font-size: clamp(1.05rem, 0.75rem + 1.5vw, 1.6rem);
     font-weight: 900;
     font-variation-settings: 'wdth' 125;
-    letter-spacing: -0.03em;
-  }
-  .brand-sub {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--bg-alt);
-    letter-spacing: 0.02em;
-    margin-top: 0.15rem;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
   }
   .site-header nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.6rem; }
   .site-header nav a {
@@ -159,14 +147,18 @@ const schema = {
     font-size: 0.97rem;
   }
   .site-header nav a:hover { color: var(--orange); }
-  .header-call { padding: 0.6rem 1rem; }
+  .header-call { padding: 0.6rem 1rem; white-space: nowrap; }
 
   @media (max-width: 860px) {
     .site-header nav { display: none; }
     .header-call { font-size: 0.92rem; padding: 0.55rem 0.8rem; }
   }
-  @media (max-width: 420px) {
+  /* The fixed bottom bar has Call/Text/Quote at these widths, so the header shows just the name */
+  @media (max-width: 760px) {
     .header-call { display: none; }
+  }
+  @media (max-width: 420px) {
+    .brand { font-size: 1.2rem; }
   }
 
   .site-footer { --focus: var(--orange); background: var(--charcoal); color: var(--bg-alt); padding-block: 3.5rem 6rem; }
