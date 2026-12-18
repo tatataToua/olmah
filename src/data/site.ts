@@ -49,12 +49,11 @@ export type PhotoKey = keyof typeof photos;
 export const projectOptions = ['Driveway', 'Driveway repair', 'Patio', 'Slab', 'Something else'];
 
 // Google Business Profile ("Olmah Concrete Company", same phone number), read 2026-12-17.
-// All 10 reviews are 5 stars. Topics are the ones Google lists for the profile.
+// All 10 reviews are 5 stars.
 export const googleReviews = {
   rating: '5.0',
   count: 10,
   url: 'https://maps.google.com/?cid=5733481900634648814',
-  topics: ['Attentive team', 'On-time arrival', 'Driveway repair', 'Patio construction'],
 };
 
 // Reviewers' own words. Long reviews are excerpted; '…' marks every cut.
