@@ -1,0 +1,13 @@
+// Cloudflare Workers deploy config: a static site, no server code.
+// Without this file, Wrangler auto-detects Astro and tries to convert the project to
+// server rendering ("astro add cloudflare"), which fails the build.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "olmah",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths get dist/404.html with a 404 status.
+    "not_found_handling": "404-page"
+  }
+}
