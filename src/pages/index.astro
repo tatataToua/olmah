@@ -46,16 +46,9 @@ const faqSchema = {
           <a class="btn" href={tel}><Icon name="phone" /> Call {business.phoneDisplay}</a>
           <a class="btn btn--ghost" href="#quote">Request a quote</a>
         </div>
-        <ul class="facts">
-          <li>Family owned</li>
-          <li>{business.experience} in concrete</li>
-          <li>Call or text any day</li>
-          <li>Credit cards accepted</li>
-        </ul>
       </div>
       <figure class="hero-photo">
         <Image src={photos.stampedPatio.src} alt={photos.stampedPatio.alt} widths={[480, 629]} sizes="(max-width: 860px) 100vw, 45vw" loading="eager" fetchpriority="high" />
-        <figcaption>A stamped driveway finished in a flagstone pattern.</figcaption>
       </figure>
     </div>
   </section>
@@ -67,7 +60,6 @@ const faqSchema = {
     <div class="wrap">
       <div class="section-head">
         <h2>Three finishes</h2>
-        <p>The surface is chosen before the pour. Here is what each one is good for.</p>
       </div>
       <div class="finish-grid">
         {finishes.map((f) => (
@@ -89,20 +81,13 @@ const faqSchema = {
         <h2>Recent work</h2>
         <p>Photos from our own jobs, from rebar layout to the finished surface.</p>
       </div>
-      <div class="slider" role="region" aria-roledescription="carousel" aria-label="Photos of our work">
-        <div class="slides" tabindex="0" aria-label="Use the arrow keys or swipe to see more photos">
-          {gallery.map((g, i) => (
-            <div class="slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${gallery.length}`}>
-              <Image src={g.src} alt={g.alt} widths={[640, 1000, 1400]} sizes="(max-width: 1260px) 100vw, 1200px" loading={i === 0 ? 'eager' : 'lazy'} />
-            </div>
-          ))}
-        </div>
-        <div class="slider-controls">
-          <button type="button" class="slider-btn" data-dir="-1" aria-label="Previous photo"><Icon name="prev" /></button>
-          <p class="slider-count" aria-live="polite"><span data-current>1</span> / {gallery.length}</p>
-          <button type="button" class="slider-btn" data-dir="1" aria-label="Next photo"><Icon name="next" /></button>
-        </div>
-      </div>
+      <ul class="gallery">
+        {gallery.map((g, i) => (
+          <li>
+            <Image src={g.src} alt={g.alt} widths={[400, 600, 800]} sizes="(max-width: 700px) 50vw, (max-width: 1260px) 33vw, 400px" loading={i < 3 ? 'eager' : 'lazy'} />
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -111,7 +96,6 @@ const faqSchema = {
     <div class="wrap">
       <div class="section-head">
         <h2>How a job goes</h2>
-        <p>Most of the work happens before the concrete truck shows up.</p>
       </div>
       <ol class="steps">
         {process.map((step, i) => (
@@ -201,25 +185,7 @@ const faqSchema = {
     align-items: center;
   }
   .hero h1 { max-width: 17ch; }
-  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-block: 1.8rem 2rem; }
-  .facts {
-    list-style: none;
-    margin: 0;
-    padding: 1.1rem 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.6rem;
-    border-top: 2px solid var(--ink);
-    font-weight: 600;
-    font-size: 0.95rem;
-  }
-  .facts li { display: flex; align-items: center; gap: 0.5rem; }
-  .facts li::before {
-    content: '';
-    width: 0.7rem; height: 0.7rem;
-    background: var(--orange);
-    flex: none;
-  }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-block: 1.8rem 0; }
   .hero-photo { margin: 0; position: relative; }
   .hero-photo :global(img) {
     width: 100%;
@@ -228,7 +194,6 @@ const faqSchema = {
     border-radius: var(--radius);
     box-shadow: 14px 14px 0 var(--charcoal);
   }
-  .hero-photo figcaption { margin-top: 1.4rem; font-size: var(--step--1); color: var(--muted); }
 
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; }
@@ -296,46 +261,29 @@ const faqSchema = {
   .work { --focus: var(--orange); background: var(--charcoal); color: #e6e8e7; }
   .work h2 { color: #fff; }
   .work .section-head p { color: #c3c8c7; }
-  .slides {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    border-radius: var(--radius);
-    background: var(--charcoal-2);
-  }
-  .slides::-webkit-scrollbar { display: none; }
-  .slide {
-    flex: 0 0 100%;
-    scroll-snap-align: start;
-    height: min(62vh, 40rem);
-  }
-  .slide :global(img) { width: 100%; height: 100%; object-fit: contain; }
-  .slider-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1.25rem;
-    margin-top: 1.1rem;
-  }
-  .slider-count { margin: 0; min-width: 4.5ch; text-align: center; font-weight: 700; color: #c3c8c7; font-variant-numeric: tabular-nums; }
-  .slider-btn {
+  /* Equal tiles in a regular grid: 3 x 3 on desktop.
+     On narrow screens the first photo spans both columns so 9 photos fill 5 even rows. */
+  .gallery {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
-    place-items: center;
-    width: 3rem; height: 3rem;
-    border: 0;
-    border-radius: 50%;
-    background: var(--orange);
-    color: var(--charcoal);
-    cursor: pointer;
-    transition: background-color 0.15s;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.6rem, 1.5vw, 1rem);
   }
-  .slider-btn:hover { background: var(--orange-hover); }
-  .slider-btn:disabled { background: var(--charcoal-2); color: #6b7178; cursor: default; }
-  .slider-btn :global(svg) { width: 1.4rem; height: 1.4rem; }
-  @media (max-width: 640px) { .slide { height: auto; aspect-ratio: 4 / 3; } }
-  @media (prefers-reduced-motion: reduce) { .slides { scroll-behavior: auto; } }
+  .gallery li { overflow: hidden; border-radius: var(--radius); aspect-ratio: 4 / 3; background: var(--charcoal-2); }
+  .gallery :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .gallery li:hover :global(img) { transform: scale(1.04); }
+  @media (max-width: 700px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .gallery li:first-child { grid-column: span 2; aspect-ratio: 16 / 10; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gallery :global(img) { transition: none; } }
 
   /* Process: a real sequence, so it is numbered */
   .steps {
@@ -450,30 +398,3 @@ const faqSchema = {
   @media (max-width: 860px) { .quote-grid { grid-template-columns: 1fr; } }
 </style>
 
-<script>
-  for (const slider of document.querySelectorAll<HTMLElement>('.slider')) {
-    const track = slider.querySelector<HTMLElement>('.slides')!;
-    const slides = track.querySelectorAll<HTMLElement>('.slide');
-    const current = slider.querySelector<HTMLElement>('[data-current]')!;
-    const [prev, next] = slider.querySelectorAll<HTMLButtonElement>('.slider-btn');
-    const index = () => Math.round(track.scrollLeft / track.clientWidth);
-    const go = (i: number) => {
-      const target = Math.max(0, Math.min(slides.length - 1, i));
-      track.scrollTo({ left: target * track.clientWidth });
-    };
-    const update = () => {
-      const i = index();
-      current.textContent = String(i + 1);
-      prev.disabled = i === 0;
-      next.disabled = i === slides.length - 1;
-    };
-    prev.addEventListener('click', () => go(index() - 1));
-    next.addEventListener('click', () => go(index() + 1));
-    track.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
-    });
-    track.addEventListener('scroll', update, { passive: true });
-    update();
-  }
-</script>
