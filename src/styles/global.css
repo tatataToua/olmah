@@ -1,0 +1,121 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+  /* Palette pulled from the jobsite */
+  --slab: #dedfdb;        /* cured concrete: page ground */
+  --slab-light: #ecedea;  /* fresh-cut face: raised surfaces */
+  --wet: #3d4447;         /* wet pour: dark sections */
+  --ink: #1a1e21;         /* text */
+  --muted: #545b5f;       /* secondary text */
+  --pine: #c49a55;        /* form boards: small structural accents */
+  --chalk: #1b5cc2;       /* chalk line: the action color */
+  --chalk-dark: #134895;
+
+  --font: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --step--1: 0.889rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.333rem;
+  --step-2: 1.777rem;
+  --step-3: clamp(2rem, 1.4rem + 2.6vw, 2.9rem);
+  --step-4: clamp(2.2rem, 1.3rem + 2.9vw, 3.6rem);
+
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --max: 76rem;
+  --radius: 3px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--slab);
+  font-variation-settings: 'wdth' 100;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+h1, h2, h3 {
+  font-variation-settings: 'wdth' 125;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--step-4); }
+h2 { font-size: var(--step-3); }
+h3 { font-size: var(--step-1); line-height: 1.2; letter-spacing: -0.01em; }
+
+p { margin: 0 0 1em; max-width: 62ch; text-wrap: pretty; }
+
+a { color: var(--chalk); text-underline-offset: 0.18em; }
+a:hover { color: var(--chalk-dark); }
+
+:focus-visible {
+  outline: 3px solid var(--chalk);
+  outline-offset: 3px;
+}
+
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+
+.lede { font-size: var(--step-1); line-height: 1.45; color: var(--muted); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.35rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--chalk);
+  background: var(--chalk);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-variation-settings: 'wdth' 110;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.btn:hover { background: var(--chalk-dark); border-color: var(--chalk-dark); color: #fff; }
+.btn--ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn--ghost:hover { background: var(--ink); border-color: var(--ink); color: var(--slab-light); }
+.btn svg { width: 1.1em; height: 1.1em; flex: none; }
+
+/*
+  Control joint: the signature divider.
+  A sawcut in a slab reads as a dark groove with a lit lower lip.
+*/
+.joint {
+  height: 4px;
+  border: 0;
+  margin: 0;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.32) 0 2px, rgba(255,255,255,.75) 2px 4px);
+}
+
+section { padding-block: clamp(4rem, 9vw, 7rem); }
+
+.section-head { margin-bottom: clamp(2rem, 4vw, 3rem); }
+.section-head p { color: var(--muted); }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute; left: 1rem; top: -4rem;
+  background: var(--ink); color: #fff; padding: .6rem 1rem; z-index: 100;
+}
+.skip:focus { top: 1rem; }

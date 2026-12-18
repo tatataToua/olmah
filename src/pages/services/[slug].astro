@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import Icon from '../../components/Icon.astro';
+import { business, photos, services, finishes } from '../../data/site';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+
+const { service } = Astro.props;
+const base = '/';
+const tel = `tel:${business.phoneE164}`;
+const hero = photos[service.photo];
+const others = services.filter((s) => s.slug !== service.slug);
+const gallery = service.gallery.slice(1).map((k) => photos[k]);
+---
+<Base
+  title={`${service.title} in Charlotte, NC | Olmah Concrete Services`}
+  description={`${service.short} Family-owned, ${business.experience} of experience, serving the ${business.area}. Call or text ${business.phoneDisplay}.`}
+>
+  <section class="svc-hero">
+    <div class="wrap svc-grid">
+      <div>
+        <p class="crumb"><a href={base}>Home</a> / <a href={`${base}#services`}>Services</a></p>
+        <h1>{service.title}</h1>
+        {service.body.map((p) => <p class="body">{p}</p>)}
+        <div class="cta">
+          <a class="btn" href={tel}><Icon name="phone" /> Call {business.phoneDisplay}</a>
+          <a class="btn btn--ghost" href="#quote">Request a quote</a>
+        </div>
+      </div>
+      <Image src={hero.src} alt={hero.alt} widths={[480, 750]} sizes="(max-width: 860px) 100vw, 45vw" loading="eager" class="svc-photo" />
+    </div>
+  </section>
+
+  <hr class="joint" />
+
+  <section class="svc-more">
+    <div class="wrap more-grid">
+      <div>
+        <h2>Finish options</h2>
+        <dl>
+          {finishes.map((f) => (<><dt>{f.name}</dt><dd>{f.text}</dd></>))}
+        </dl>
+      </div>
+      <div class="svc-gallery">
+        {gallery.map((g) => <Image src={g.src} alt={g.alt} widths={[400, 700]} sizes="(max-width: 860px) 100vw, 30vw" />)}
+      </div>
+    </div>
+  </section>
+
+  <section id="quote" class="svc-quote">
+    <div class="wrap q">
+      <div>
+        <h2>Get a quote for your {service.name.toLowerCase()}</h2>
+        <p>Or call or text us any day at <a href={tel}>{business.phoneDisplay}</a>.</p>
+        <h3 class="also">Other services</h3>
+        <ul class="others">
+          {others.map((o) => <li><a href={`${base}services/${o.slug}/`}>{o.name}</a></li>)}
+        </ul>
+      </div>
+      <div class="card"><QuoteForm /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .svc-hero { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .svc-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .crumb { font-size: var(--step--1); color: var(--muted); margin-bottom: 1.25rem; }
+  .crumb a { color: var(--muted); }
+  h1 { font-size: var(--step-3); max-width: 18ch; }
+  .body { font-size: 1.1rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.75rem; }
+  .svc-grid :global(.svc-photo) { width: 100%; max-height: 34rem; object-fit: cover; border-radius: var(--radius); box-shadow: 12px 12px 0 var(--wet); }
+  .svc-more { background: var(--slab-light); }
+  .more-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 5vw, 4rem); }
+  dl { margin: 0; }
+  dt { font-weight: 800; font-variation-settings: 'wdth' 120; font-size: var(--step-1); margin-top: 1.2rem; }
+  dd { margin: .3rem 0 0; color: var(--muted); max-width: 52ch; }
+  .svc-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+  .svc-gallery :global(img) { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: var(--radius); }
+  .q { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .also { margin-top: 2.5rem; }
+  .others { list-style: none; padding: 0; margin: 0; line-height: 2.1; font-weight: 600; }
+  .card { background: var(--slab-light); padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: var(--radius); border-top: 6px solid var(--chalk); box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+  @media (max-width: 860px) {
+    .svc-grid, .more-grid, .q { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,237 @@
+---
+import '../styles/global.css';
+import { business, services } from '../data/site';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const base = '/';
+const smsHref = `sms:${business.phoneE164}`;
+const telHref = `tel:${business.phoneE164}`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  name: business.name,
+  telephone: business.phoneE164,
+  areaServed: { '@type': 'City', name: 'Charlotte, NC' },
+  address: { '@type': 'PostalAddress', addressLocality: business.city, addressRegion: business.region, addressCountry: 'US' },
+  openingHours: 'Mo-Su 00:00-23:59',
+  paymentAccepted: 'Credit Card',
+  description: business.ownerIntro,
+  sameAs: [business.yelpUrl],
+  ...(Astro.site ? { url: Astro.site.href } : {}),
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#3d4447" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href={base} aria-label={`${business.name}, home`}>
+          <span class="brand-mark">Olmah</span>
+          <span class="brand-sub">Concrete Services</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li class="has-menu">
+              <a href={`${base}#services`}>Services</a>
+              <ul class="menu">
+                {services.map((s) => <li><a href={`${base}services/${s.slug}/`}>{s.name}</a></li>)}
+              </ul>
+            </li>
+            <li><a href={`${base}#work`}>Our work</a></li>
+            <li><a href={`${base}#finishes`}>Finishes</a></li>
+            <li><a href={`${base}#faq`}>FAQ</a></li>
+          </ul>
+        </nav>
+        <a class="btn header-call" href={telHref}>
+          <Icon name="phone" /> {business.phoneDisplay}
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <hr class="joint" />
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div>
+          <p class="foot-brand">{business.name}</p>
+          <p>Family owned. Concrete patios, slabs, driveways, and repairs in the {business.area}.</p>
+        </div>
+        <div>
+          <p class="foot-h">Call or text, any day</p>
+          <p><a href={telHref}>{business.phoneDisplay}</a></p>
+          <p>We accept credit cards.</p>
+        </div>
+        <div>
+          <p class="foot-h">Services</p>
+          <ul>
+            {services.map((s) => <li><a href={`${base}services/${s.slug}/`}>{s.name}</a></li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="wrap fine">
+        <p>&copy; {new Date().getFullYear()} {business.name}. Serving the {business.area}, North Carolina.</p>
+        <p><a href={business.yelpUrl} rel="noopener">Find us on Yelp</a></p>
+      </div>
+    </footer>
+
+    <div class="mobile-bar" role="group" aria-label="Contact Olmah">
+      <a href={telHref}><Icon name="phone" /> Call</a>
+      <a href={smsHref}><Icon name="text" /> Text</a>
+      <a href={`${base}#quote`}><Icon name="list" /> Quote</a>
+    </div>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--slab-light);
+    box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 2px 0 rgba(255,255,255,.7);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    min-height: 4.25rem;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: var(--ink);
+    line-height: 1;
+    margin-right: auto;
+  }
+  .brand-mark {
+    font-size: 1.6rem;
+    font-weight: 900;
+    font-variation-settings: 'wdth' 125;
+    letter-spacing: -0.03em;
+  }
+  .brand-sub {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    margin-top: 0.15rem;
+  }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.6rem; }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.97rem;
+  }
+  nav a:hover { color: var(--chalk); }
+  .has-menu { position: relative; }
+  .menu {
+    position: absolute;
+    top: 100%;
+    left: -1rem;
+    display: none !important;
+    flex-direction: column;
+    gap: 0 !important;
+    min-width: 14rem;
+    padding: 0.5rem 0 !important;
+    margin-top: 0.4rem !important;
+    background: var(--slab-light);
+    border: 1px solid rgba(0,0,0,.15);
+    border-radius: var(--radius);
+  }
+  .menu::before { content: ''; position: absolute; inset: -0.6rem 0 auto; height: 0.6rem; }
+  .has-menu:hover .menu, .has-menu:focus-within .menu { display: flex !important; }
+  .menu a { display: block; padding: 0.45rem 1rem; font-weight: 500; }
+  .header-call { padding: 0.6rem 1rem; }
+
+  @media (max-width: 860px) {
+    nav { display: none; }
+    .header-call { font-size: 0.92rem; padding: 0.55rem 0.8rem; }
+  }
+  @media (max-width: 420px) {
+    .header-call { display: none; }
+  }
+
+  .site-footer { background: var(--wet); color: #d6d9d8; padding-block: 3.5rem 6rem; }
+  .site-footer a { color: #fff; }
+  .foot {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2.5rem;
+  }
+  .foot ul { list-style: none; margin: 0; padding: 0; line-height: 2; }
+  .foot p { margin-bottom: 0.4rem; }
+  .foot-brand {
+    font-size: var(--step-1);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 125;
+    color: #fff;
+  }
+  .foot-h { font-weight: 700; color: var(--pine); }
+  .fine {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255,255,255,.15);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 760px) {
+    .foot { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 761px) {
+    .site-footer { padding-bottom: 3rem; }
+  }
+
+  .mobile-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 60;
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--ink);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mobile-bar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.95rem 0.5rem;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .mobile-bar a:first-child { background: var(--chalk); }
+  .mobile-bar a + a { border-left: 1px solid rgba(255,255,255,.15); }
+  .mobile-bar :global(svg) { width: 1.15em; height: 1.15em; }
+  @media (max-width: 760px) {
+    .mobile-bar { display: grid; }
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+import { business, services } from '../data/site';
+const endpoint = business.formEndpoint;
+const usesSms = !endpoint;
+---
+<form
+  class="quote-form"
+  method="post"
+  action={endpoint || undefined}
+  data-endpoint={endpoint}
+  data-phone={business.phoneE164}
+  novalidate
+>
+  <div class="field">
+    <label for="q-name">Your name</label>
+    <input id="q-name" name="name" type="text" autocomplete="name" required />
+  </div>
+  <div class="field">
+    <label for="q-phone">Phone</label>
+    <input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required />
+  </div>
+  <div class="field">
+    <label for="q-where">Town or zip code</label>
+    <input id="q-where" name="location" type="text" autocomplete="postal-code" required />
+  </div>
+  <div class="field">
+    <label for="q-type">Project</label>
+    <select id="q-type" name="project" required>
+      <option value="">Choose one</option>
+      {services.map((s) => <option>{s.name}</option>)}
+      <option>Repair</option>
+      <option>Something else</option>
+    </select>
+  </div>
+  <div class="field field--wide">
+    <label for="q-msg">Tell us about the job <span class="opt">(optional)</span></label>
+    <textarea id="q-msg" name="message" rows="4" placeholder="Rough size, finish you like, when you’d like it done"></textarea>
+  </div>
+  <div class="actions field--wide">
+    <button class="btn" type="submit">{usesSms ? 'Text my request' : 'Send my request'}</button>
+    <p class="hint">
+      {usesSms
+        ? <>Opens your messages app with your details filled in, ready to send to {business.phoneDisplay}. You can attach photos of the area there.</>
+        : <>We’ll get back to you by phone. Prefer to talk now? Call {business.phoneDisplay}.</>}
+    </p>
+  </div>
+  <p class="status field--wide" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.quote-form');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const missing = [...form.querySelectorAll<HTMLInputElement>('[required]')].filter((el) => !el.value.trim());
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      if (missing.length) {
+        missing.forEach((el) => el.setAttribute('aria-invalid', 'true'));
+        missing[0].focus();
+        status.textContent = 'Fill in your name, phone, town, and project so we can reach you.';
+        status.dataset.state = 'error';
+        return;
+      }
+      const data = new FormData(form);
+      const endpoint = form.dataset.endpoint;
+
+      if (endpoint) {
+        status.textContent = 'Sending…';
+        status.dataset.state = '';
+        try {
+          const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error(String(res.status));
+          form.reset();
+          status.textContent = 'Request sent. We’ll call you back soon.';
+          status.dataset.state = 'ok';
+        } catch {
+          status.textContent = 'Your request didn’t go through. Call or text us instead at the number above.';
+          status.dataset.state = 'error';
+        }
+        return;
+      }
+
+      const lines = [
+        `Hi Olmah, I'd like a quote.`,
+        `Name: ${data.get('name')}`,
+        `Phone: ${data.get('phone')}`,
+        `Location: ${data.get('location')}`,
+        `Project: ${data.get('project')}`,
+      ];
+      const msg = String(data.get('message') || '').trim();
+      if (msg) lines.push(`Details: ${msg}`);
+      const body = encodeURIComponent(lines.join('\n'));
+      const sep = /iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?';
+      window.location.href = `sms:${form.dataset.phone}${sep}body=${body}`;
+      status.textContent = 'Your messages app should open now. If it doesn’t, text or call the number above.';
+      status.dataset.state = 'ok';
+    });
+  }
+</script>
+
+<style>
+  .quote-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem 1.25rem;
+  }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field--wide { grid-column: 1 / -1; }
+  label { font-weight: 700; font-size: 0.95rem; }
+  .opt { font-weight: 400; color: var(--muted); }
+  input, select, textarea {
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 2px solid #9aa0a2;
+    border-radius: var(--radius);
+    padding: 0.7rem 0.8rem;
+    min-height: 3rem;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--chalk); box-shadow: 0 0 0 3px rgba(27,92,194,.25); }
+  [aria-invalid='true'] { border-color: #b3261e; }
+  textarea { resize: vertical; }
+  .actions { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.4rem; }
+  .hint { margin: 0; font-size: var(--step--1); color: var(--muted); max-width: 40ch; }
+  .status { margin: 0; font-weight: 600; min-height: 1.5em; }
+  .status[data-state='error'] { color: #b3261e; }
+  .status[data-state='ok'] { color: #1d6b39; }
+  @media (max-width: 560px) {
+    .quote-form { grid-template-columns: 1fr; }
+  }
+</style>

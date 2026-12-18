@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { business } from '../data/site';
+const base = '/';
+---
+<Base title="Page not found | Olmah Concrete Services" description="This page doesn't exist.">
+  <section>
+    <div class="wrap">
+      <h1>This page doesn’t exist</h1>
+      <p class="lede">The link may be old or mistyped. Head back to the <a href={base}>home page</a>, or call us at <a href={`tel:${business.phoneE164}`}>{business.phoneDisplay}</a>.</p>
+    </div>
+  </section>
+</Base>
