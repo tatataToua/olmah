@@ -52,7 +52,7 @@ const schema = {
         <nav aria-label="Main">
           <ul>
             <li class="has-menu">
-              <a href={`${base}#services`}>Services</a>
+              <button type="button" class="menu-toggle" aria-haspopup="true">Services</button>
               <ul class="menu">
                 {services.map((s) => <li><a href={`${base}services/${s.slug}/`}>{s.name}</a></li>)}
               </ul>
@@ -142,13 +142,14 @@ const schema = {
     margin-top: 0.15rem;
   }
   nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.6rem; }
-  nav a {
+  nav a, .menu-toggle {
     color: var(--bg);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.97rem;
   }
-  nav a:hover { color: var(--orange); }
+  nav a:hover, .menu-toggle:hover { color: var(--orange); }
+  .menu-toggle { background: none; border: 0; padding: 0; font-family: inherit; line-height: inherit; cursor: default; }
   .has-menu { position: relative; }
   .menu {
     position: absolute;

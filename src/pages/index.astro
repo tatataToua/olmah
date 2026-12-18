@@ -10,15 +10,15 @@ const tel = `tel:${business.phoneE164}`;
 const sms = `sms:${business.phoneE164}`;
 
 const gallery = [
-  { ...photos.stampedPatio, caption: 'Stamped driveway' },
-  { ...photos.gastoniaDriveway, caption: 'Driveway in Gastonia' },
-  { ...photos.rebar, caption: 'Rebar prep for a parking deck' },
-  { ...photos.southparkSidewalk, caption: 'Sidewalk near SouthPark, Charlotte' },
-  { ...photos.formedSlab, caption: 'Slab poured inside wood forms' },
-  { ...photos.carportSlab, caption: 'Carport slab' },
-  { ...photos.walkway, caption: 'Curved walkway' },
-  { ...photos.commercialPour, caption: 'Commercial pour' },
-  { ...photos.broomSlab, caption: 'Broom-finished slab' },
+  photos.stampedPatio,
+  photos.gastoniaDriveway,
+  photos.rebar,
+  photos.southparkSidewalk,
+  photos.formedSlab,
+  photos.carportSlab,
+  photos.walkway,
+  photos.commercialPour,
+  photos.broomSlab,
 ];
 
 const faqSchema = {
@@ -62,31 +62,6 @@ const faqSchema = {
 
   <hr class="joint" />
 
-  <!-- Services -->
-  <section id="services">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>What we pour</h2>
-        <p>Residential and commercial concrete, from a small pad to a long driveway.</p>
-      </div>
-      <ul class="service-list">
-        {services.map((s) => {
-          const p = photos[s.photo];
-          return (
-            <li class="service">
-              <Image src={p.src} alt="" widths={[240, 400]} sizes="(max-width: 640px) 100vw, 200px" class="service-img" />
-              <div class="service-text">
-                <h3><a href={`${base}services/${s.slug}/`}>{s.name}</a></h3>
-                <p>{s.short}</p>
-              </div>
-              <a class="service-more" href={`${base}services/${s.slug}/`} aria-hidden="true" tabindex="-1">More about {s.name.toLowerCase()}</a>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  </section>
-
   <!-- Finishes -->
   <section id="finishes" class="finishes">
     <div class="wrap">
@@ -114,13 +89,19 @@ const faqSchema = {
         <h2>Recent work</h2>
         <p>Photos from our own jobs, from rebar layout to the finished surface.</p>
       </div>
-      <div class="gallery">
-        {gallery.map((g) => (
-          <figure>
-            <Image src={g.src} alt={g.alt} widths={[400, 700]} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw" />
-            <figcaption>{g.caption}</figcaption>
-          </figure>
-        ))}
+      <div class="slider" role="region" aria-roledescription="carousel" aria-label="Photos of our work">
+        <div class="slides" tabindex="0" aria-label="Use the arrow keys or swipe to see more photos">
+          {gallery.map((g, i) => (
+            <div class="slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${gallery.length}`}>
+              <Image src={g.src} alt={g.alt} widths={[640, 1000, 1400]} sizes="(max-width: 1260px) 100vw, 1200px" loading={i === 0 ? 'eager' : 'lazy'} />
+            </div>
+          ))}
+        </div>
+        <div class="slider-controls">
+          <button type="button" class="slider-btn" data-dir="-1" aria-label="Previous photo"><Icon name="prev" /></button>
+          <p class="slider-count" aria-live="polite"><span data-current>1</span> / {gallery.length}</p>
+          <button type="button" class="slider-btn" data-dir="1" aria-label="Next photo"><Icon name="next" /></button>
+        </div>
       </div>
     </div>
   </section>
@@ -254,44 +235,6 @@ const faqSchema = {
     .hero-photo :global(img) { box-shadow: 8px 8px 0 var(--charcoal); }
   }
 
-  /* Services: rows divided by control joints */
-  .service-list { list-style: none; margin: 0; padding: 0; }
-  .service {
-    position: relative;
-    display: grid;
-    grid-template-columns: 200px 1fr auto;
-    gap: 1.5rem 2rem;
-    align-items: center;
-    padding-block: 1.4rem;
-    background:
-      linear-gradient(to bottom, rgba(0,0,0,.28) 0 2px, rgba(255,255,255,.7) 2px 4px) bottom / 100% 4px no-repeat;
-  }
-  .service:first-child {
-    background:
-      linear-gradient(to bottom, rgba(0,0,0,.28) 0 2px, rgba(255,255,255,.7) 2px 4px) top / 100% 4px no-repeat,
-      linear-gradient(to bottom, rgba(0,0,0,.28) 0 2px, rgba(255,255,255,.7) 2px 4px) bottom / 100% 4px no-repeat;
-  }
-  .service :global(.service-img) {
-    width: 200px;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: var(--radius);
-  }
-  .service h3 { font-size: var(--step-2); margin-bottom: 0.25rem; }
-  .service h3 a { color: var(--ink); text-decoration: none; }
-  .service h3 a::after { content: ''; position: absolute; inset: 0; }
-  .service:hover h3 a { color: var(--orange-text); }
-  .service:focus-within { outline: 3px solid var(--orange-text); outline-offset: 4px; }
-  .service h3 a:focus-visible { outline: none; }
-  .service p { margin: 0; color: var(--muted); }
-  .service-more { font-weight: 700; white-space: nowrap; }
-  @media (max-width: 760px) {
-    .service { grid-template-columns: 120px 1fr; }
-    .service :global(.service-img) { width: 120px; }
-    .service-more { display: none; }
-    .service h3 { font-size: var(--step-1); }
-  }
-
   /* Finishes: the one loud moment */
   .finishes { background: var(--bg-alt); }
   .finish-grid {
@@ -353,10 +296,46 @@ const faqSchema = {
   .work { --focus: var(--orange); background: var(--charcoal); color: #e6e8e7; }
   .work h2 { color: #fff; }
   .work .section-head p { color: #c3c8c7; }
-  .gallery { columns: 3 18rem; column-gap: 1.1rem; }
-  .gallery figure { margin: 0 0 1.1rem; break-inside: avoid; }
-  .gallery :global(img) { width: 100%; border-radius: var(--radius); }
-  .gallery figcaption { padding-top: 0.5rem; font-size: var(--step--1); color: #c3c8c7; }
+  .slides {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    border-radius: var(--radius);
+    background: var(--charcoal-2);
+  }
+  .slides::-webkit-scrollbar { display: none; }
+  .slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    height: min(62vh, 40rem);
+  }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .slider-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 1.1rem;
+  }
+  .slider-count { margin: 0; min-width: 4.5ch; text-align: center; font-weight: 700; color: #c3c8c7; font-variant-numeric: tabular-nums; }
+  .slider-btn {
+    display: grid;
+    place-items: center;
+    width: 3rem; height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .slider-btn:hover { background: var(--orange-hover); }
+  .slider-btn:disabled { background: var(--charcoal-2); color: #6b7178; cursor: default; }
+  .slider-btn :global(svg) { width: 1.4rem; height: 1.4rem; }
+  @media (max-width: 640px) { .slide { height: auto; aspect-ratio: 4 / 3; } }
+  @media (prefers-reduced-motion: reduce) { .slides { scroll-behavior: auto; } }
 
   /* Process: a real sequence, so it is numbered */
   .steps {
@@ -470,3 +449,31 @@ const faqSchema = {
   }
   @media (max-width: 860px) { .quote-grid { grid-template-columns: 1fr; } }
 </style>
+
+<script>
+  for (const slider of document.querySelectorAll<HTMLElement>('.slider')) {
+    const track = slider.querySelector<HTMLElement>('.slides')!;
+    const slides = track.querySelectorAll<HTMLElement>('.slide');
+    const current = slider.querySelector<HTMLElement>('[data-current]')!;
+    const [prev, next] = slider.querySelectorAll<HTMLButtonElement>('.slider-btn');
+    const index = () => Math.round(track.scrollLeft / track.clientWidth);
+    const go = (i: number) => {
+      const target = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: target * track.clientWidth });
+    };
+    const update = () => {
+      const i = index();
+      current.textContent = String(i + 1);
+      prev.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+    };
+    prev.addEventListener('click', () => go(index() - 1));
+    next.addEventListener('click', () => go(index() + 1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>

@@ -23,7 +23,7 @@ const gallery = service.gallery.slice(1).map((k) => photos[k]);
   <section class="svc-hero">
     <div class="wrap svc-grid">
       <div>
-        <p class="crumb"><a href={base}>Home</a> / <a href={`${base}#services`}>Services</a></p>
+        <p class="crumb"><a href={base}>Home</a> / {service.name}</p>
         <h1>{service.title}</h1>
         {service.body.map((p) => <p class="body">{p}</p>)}
         <div class="cta">
