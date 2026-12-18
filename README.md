@@ -19,7 +19,6 @@ npm run preview    # serve the built site locally
 | Colors, type scale, buttons | `src/styles/global.css` |
 | Header, footer, mobile call/text bar, business schema | `src/layouts/Base.astro` |
 | Homepage | `src/pages/index.astro` |
-| Service pages (one per service, generated from `site.ts`) | `src/pages/services/[slug].astro` |
 | Quote form | `src/components/QuoteForm.astro` |
 | Job photos | `src/assets/work/` (Astro resizes and converts them to WebP at build time) |
 

@@ -51,12 +51,6 @@ const schema = {
         </a>
         <nav aria-label="Main">
           <ul>
-            <li class="has-menu">
-              <button type="button" class="menu-toggle" aria-haspopup="true">Services</button>
-              <ul class="menu">
-                {services.map((s) => <li><a href={`${base}services/${s.slug}/`}>{s.name}</a></li>)}
-              </ul>
-            </li>
             <li><a href={`${base}#work`}>Our work</a></li>
             <li><a href={`${base}#finishes`}>Finishes</a></li>
             <li><a href={`${base}#faq`}>FAQ</a></li>
@@ -87,7 +81,7 @@ const schema = {
         <div>
           <p class="foot-h">Services</p>
           <ul>
-            {services.map((s) => <li><a href={`${base}services/${s.slug}/`}>{s.name}</a></li>)}
+            {services.map((s) => <li>{s.name}</li>)}
           </ul>
         </div>
       </div>
@@ -142,32 +136,13 @@ const schema = {
     margin-top: 0.15rem;
   }
   nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.6rem; }
-  nav a, .menu-toggle {
+  nav a {
     color: var(--bg);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.97rem;
   }
-  nav a:hover, .menu-toggle:hover { color: var(--orange); }
-  .menu-toggle { background: none; border: 0; padding: 0; font-family: inherit; line-height: inherit; cursor: default; }
-  .has-menu { position: relative; }
-  .menu {
-    position: absolute;
-    top: 100%;
-    left: -1rem;
-    display: none !important;
-    flex-direction: column;
-    gap: 0 !important;
-    min-width: 14rem;
-    padding: 0.5rem 0 !important;
-    margin-top: 0.4rem !important;
-    background: var(--charcoal-2);
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: var(--radius);
-  }
-  .menu::before { content: ''; position: absolute; inset: -0.6rem 0 auto; height: 0.6rem; }
-  .has-menu:hover .menu, .has-menu:focus-within .menu { display: flex !important; }
-  .menu a { display: block; padding: 0.45rem 1rem; font-weight: 500; }
+  nav a:hover { color: var(--orange); }
   .header-call { padding: 0.6rem 1rem; }
 
   @media (max-width: 860px) {
