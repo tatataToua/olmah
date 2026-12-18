@@ -112,6 +112,31 @@ const schema = {
       <a href={smsHref}><Icon name="text" /> Text</a>
       <a href={`${base}#quote`}><Icon name="list" /> Quote</a>
     </nav>
+
+    <script>
+      // Scroll to in-page sections without leaving "#section" in the address bar.
+      const clean = () => history.replaceState(null, '', location.pathname + location.search);
+      const goTo = (id: string) => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        el.scrollIntoView();
+        if (!el.matches('a, button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
+        el.focus({ preventScroll: true });
+        return true;
+      };
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = (e.target as Element).closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+        if (!a || a.target || a.origin !== location.origin || a.pathname !== location.pathname) return;
+        const id = decodeURIComponent(a.hash.slice(1));
+        if (id && goTo(id)) { e.preventDefault(); clean(); }
+      });
+      // Arriving from another page (e.g. /thanks -> /#quote): the browser jumps there, then drop the hash.
+      if (location.hash) {
+        goTo(decodeURIComponent(location.hash.slice(1)));
+        clean();
+      }
+    </script>
   </body>
 </html>
 
