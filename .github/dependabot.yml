@@ -1,0 +1,16 @@
+# Weekly pull requests for dependency and GitHub Action updates, so security fixes
+# arrive automatically. Each one runs through CI before it can be merged.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns: ['astro', '@astrojs/*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

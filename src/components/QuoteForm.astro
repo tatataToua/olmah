@@ -1,5 +1,6 @@
 ---
 import { business, projectOptions } from '../data/site';
+import { LIMITS } from '../lib/quote';
 const endpoint = business.formEndpoint;
 const usesSms = !endpoint;
 // In text-message mode the message already comes from the sender's number,
@@ -16,17 +17,17 @@ const needContact = !usesSms;
 >
   <div class="field">
     <label for="q-name">Your name</label>
-    <input id="q-name" name="name" type="text" autocomplete="name" required aria-describedby="q-name-err" />
+    <input id="q-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} aria-describedby="q-name-err" />
     <p class="field-err" id="q-name-err" hidden>Enter your name.</p>
   </div>
   <div class="field">
     <label for="q-phone">Phone {!needContact && <span class="opt">(optional)</span>}</label>
-    <input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required={needContact} aria-describedby="q-phone-err" />
-    <p class="field-err" id="q-phone-err" hidden>Enter a phone number so we can call you back.</p>
+    <input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required={needContact} maxlength={LIMITS.phone} aria-describedby="q-phone-err" />
+    <p class="field-err" id="q-phone-err" hidden>Enter a phone number we can call back (7 to 15 digits).</p>
   </div>
   <div class="field">
     <label for="q-where">Town or zip code {!needContact && <span class="opt">(optional)</span>}</label>
-    <input id="q-where" name="location" type="text" autocomplete="postal-code" required={needContact} aria-describedby="q-where-err" />
+    <input id="q-where" name="location" type="text" autocomplete="postal-code" required={needContact} maxlength={LIMITS.location} aria-describedby="q-where-err" />
     <p class="field-err" id="q-where-err" hidden>Enter your town or zip code.</p>
   </div>
   <div class="field">
@@ -39,7 +40,11 @@ const needContact = !usesSms;
   </div>
   <div class="field field--wide">
     <label for="q-msg">Tell us about the job <span class="opt">(optional)</span></label>
-    <textarea id="q-msg" name="message" rows="4" placeholder="Rough size, finish you like, when you’d like it done"></textarea>
+    <textarea id="q-msg" name="message" rows="4" maxlength={LIMITS.message} placeholder="Rough size, finish you like, when you’d like it done"></textarea>
+  </div>
+  <div class="hp" aria-hidden="true">
+    <label for="q-website">Leave this empty</label>
+    <input id="q-website" name="website" type="text" tabindex="-1" autocomplete="off" />
   </div>
   <div class="actions field--wide">
     <button class="btn" type="submit">{usesSms ? 'Text my request' : 'Send my request'}</button>
@@ -58,6 +63,9 @@ const needContact = !usesSms;
 </form>
 
 <script>
+  import { cleanQuote, invalidFields, buildQuoteMessage, smsHref, toFormData, type QuoteField } from '../lib/quote';
+  import { projectOptions } from '../data/options';
+
   const form = document.querySelector<HTMLFormElement>('.quote-form');
   if (form) {
     const status = form.querySelector<HTMLElement>('.status')!;
@@ -66,12 +74,20 @@ const needContact = !usesSms;
     const copyBtn = form.querySelector<HTMLButtonElement>('.copy-btn')!;
     const phone = form.dataset.phone || '';
     const phoneDisplay = phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3');
+    const needContact = Boolean(form.dataset.endpoint);
+    const fieldIds: Record<QuoteField, string> = {
+      name: 'q-name', phone: 'q-phone', location: 'q-where', project: 'q-type', message: 'q-msg',
+    };
 
-    const setError = (el: HTMLInputElement | HTMLSelectElement, on: boolean) => {
+    const setError = (el: HTMLElement, on: boolean) => {
       const err = document.getElementById(`${el.id}-err`);
       if (on) el.setAttribute('aria-invalid', 'true');
       else el.removeAttribute('aria-invalid');
       if (err) err.hidden = !on;
+    };
+    const say = (text: string, state: '' | 'ok' | 'error') => {
+      status.textContent = text; // text only, never HTML
+      status.dataset.state = state;
     };
 
     // Clear a field's error as soon as it is filled in.
@@ -91,63 +107,61 @@ const needContact = !usesSms;
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')];
-      const missing = fields.filter((el) => !el.value.trim());
-      fields.forEach((el) => setError(el, missing.includes(el)));
-      if (missing.length) {
-        missing[0].focus();
-        status.textContent = 'Some details are missing. Check the fields marked above.';
-        status.dataset.state = 'error';
+      const raw = Object.fromEntries(new FormData(form));
+
+      // Honeypot filled in: almost certainly a bot. Look successful, send nothing.
+      if (String(raw.website || '').trim()) {
+        form.reset();
+        say('Thanks. We’ll be in touch.', 'ok');
         return;
       }
-      const data = new FormData(form);
-      const endpoint = form.dataset.endpoint;
 
+      const quote = cleanQuote(raw, projectOptions);
+      const bad = invalidFields(quote, { needContact });
+      for (const [field, id] of Object.entries(fieldIds) as [QuoteField, string][]) {
+        const el = document.getElementById(id);
+        if (el) setError(el, bad.includes(field));
+      }
+      if (bad.length) {
+        document.getElementById(fieldIds[bad[0]])?.focus();
+        say('Some details are missing or need a fix. Check the fields marked above.', 'error');
+        return;
+      }
+
+      const endpoint = form.dataset.endpoint;
       if (endpoint) {
-        status.textContent = 'Sending…';
-        status.dataset.state = '';
+        say('Sending…', '');
         try {
-          const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+          const res = await fetch(endpoint, { method: 'POST', body: toFormData(quote), headers: { Accept: 'application/json' } });
           if (!res.ok) throw new Error(String(res.status));
           form.reset();
-          status.textContent = 'Request sent. We’ll call you back soon.';
-          status.dataset.state = 'ok';
+          say('Request sent. We’ll call you back soon.', 'ok');
         } catch {
-          status.textContent = `Your request didn’t go through. Call or text us instead at ${phoneDisplay}.`;
-          status.dataset.state = 'error';
+          say(`Your request didn’t go through. Call or text us instead at ${phoneDisplay}.`, 'error');
         }
         return;
       }
 
-      const lines = [`Hi Olmah, I'd like a quote.`, `Name: ${data.get('name')}`];
-      for (const [key, label] of [['phone', 'Phone'], ['location', 'Location'], ['project', 'Project']]) {
-        const v = String(data.get(key) || '').trim();
-        if (v) lines.push(`${label}: ${v}`);
-      }
-      const msg = String(data.get('message') || '').trim();
-      if (msg) lines.push(`Details: ${msg}`);
-      const text = lines.join('\n');
+      const text = buildQuoteMessage(quote);
 
       // Desktops (mouse/trackpad) usually can't open sms: links, so show the message to copy instead.
       if (window.matchMedia('(pointer: fine)').matches) {
         copyText.value = text;
         copyBox.hidden = false;
         copyBtn.textContent = 'Copy message';
-        status.textContent = `Copy this and text it to ${phoneDisplay}, or call us.`;
-        status.dataset.state = 'ok';
+        say(`Copy this and text it to ${phoneDisplay}, or call us.`, 'ok');
         return;
       }
 
-      const sep = /iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?';
-      window.location.href = `sms:${phone}${sep}body=${encodeURIComponent(text)}`;
-      status.textContent = `Your messages app should open now. If it doesn’t, text or call ${phoneDisplay}.`;
-      status.dataset.state = 'ok';
+      window.location.href = smsHref(phone, text, /iPhone|iPad|Mac/.test(navigator.userAgent));
+      say(`Your messages app should open now. If it doesn’t, text or call ${phoneDisplay}.`, 'ok');
     });
   }
 </script>
 
 <style>
   .quote-form {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.1rem 1.25rem;
@@ -181,6 +195,8 @@ const needContact = !usesSms;
   .status[data-state='ok'] { color: #1d6b39; }
   .copy-box { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
   .copy-box[hidden] { display: none; }
+  /* Honeypot: off-screen, not display:none (some bots skip hidden fields) */
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .copy-box textarea { width: 100%; background: var(--bg); }
   @media (max-width: 560px) {
     .quote-form { grid-template-columns: 1fr; }

@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import { business, photos, googleReviews } from '../data/site';
 import Icon from '../components/Icon.astro';
+import { jsonLd } from '../lib/jsonld';
 
 interface Props {
   title: string;
@@ -15,7 +16,8 @@ const { title, description, noindex = false } = Astro.props;
 // Absolute URLs need `site`, which is set from SITE_URL at build time (see astro.config.mjs).
 const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : null);
 const ogImage = await getImage({ src: photos.stampedPatio.src, format: 'jpg' });
-const base = '/';
+// Site root, including the sub-path when hosted at e.g. user.github.io/olmah/.
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const smsHref = `sms:${business.phoneE164}`;
 const telHref = `tel:${business.phoneE164}`;
 
@@ -62,7 +64,7 @@ const schema = {
     {Astro.site && <meta property="og:url" content={abs(Astro.url.pathname)} />}
     {Astro.site && <meta property="og:image" content={abs(ogImage.src)} />}
     <meta name="twitter:card" content="summary_large_image" />
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    {!noindex && <script type="application/ld+json" set:html={jsonLd(schema)} />}
     <slot name="head" />
   </head>
   <body>

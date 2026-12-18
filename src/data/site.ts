@@ -46,7 +46,7 @@ export const photos = {
 export type PhotoKey = keyof typeof photos;
 
 // Quote form project options: the owner's Yelp specialties.
-export const projectOptions = ['Driveway', 'Driveway repair', 'Patio', 'Slab', 'Something else'];
+export { projectOptions } from './options';
 
 // Google Business Profile ("Olmah Concrete Company", same phone number), read 2026-12-17.
 // All 10 reviews are 5 stars.
