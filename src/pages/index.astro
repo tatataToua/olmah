@@ -56,10 +56,6 @@ const faqSchema = {
             Not sure we cover your town? Call or text.
           </p>
         </div>
-        <div class="hero-cta">
-          <a class="btn" href={tel}><Icon name="phone" /> Call {business.phoneDisplay}</a>
-          <a class="btn btn--ghost" href="#quote">Request a quote</a>
-        </div>
       </div>
       <div class="hero-visual">
         <Image class="hero-img" src={photos.stampedPatio.src} alt={photos.stampedPatio.alt} widths={[480, 613]} sizes="(max-width: 860px) 100vw, 45vw" loading="eager" fetchpriority="high" />
@@ -264,7 +260,6 @@ const faqSchema = {
     align-items: center;
   }
   .hero h1 { max-width: 17ch; }
-  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-block: 1.8rem 0; }
   .eyebrow {
     margin: 0 0 0.9rem;
     font-size: var(--step--1);
@@ -295,16 +290,12 @@ const faqSchema = {
 
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; }
-    /* Phones: buttons first, then the experience box */
-    .hero-copy { display: flex; flex-direction: column; }
-    .hero-cta { order: 2; margin-top: 1.4rem; }
-    .area { order: 3; }
     .hero-visual :global(.hero-img) { box-shadow: 8px 8px 0 var(--charcoal); }
   }
   /* Phones: stacked buttons share one width so the column reads as a neat block */
   @media (max-width: 560px) {
-    .hero-cta, .quote-direct { flex-direction: column; }
-    .hero-cta .btn, .quote-direct .btn { justify-content: center; }
+    .quote-direct { flex-direction: column; }
+    .quote-direct .btn { justify-content: center; }
   }
 
   /* Reviews: overview card + one-at-a-time slider */
